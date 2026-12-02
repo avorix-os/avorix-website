@@ -50,6 +50,11 @@ const CFG = {
     to: process.env.MAIL_TO || 'info@avorix.de',
     toBewerbung: process.env.MAIL_TO_BEWERBUNG || '', // leer -> faellt auf `to` zurueck
     failover: process.env.MAIL_FAILOVER || '', // zweite Warn-Adresse bei Sendefehler
+    // Anweisung 91: zweiter Versandweg ueber ein ANDERES Postfach (eigene Anmeldung).
+    // Faellt die Anmeldung von SMTP_USER aus (14.11.-02.12.2026: App-Passwort ungueltig),
+    // geht die vollstaendige Anfrage ueber SMTP2_USER an MAIL_FAILOVER.
+    user2: process.env.SMTP2_USER || '',
+    pass2: process.env.SMTP2_PASS || '',
   },
   honeypotField: process.env.HONEYPOT_FIELD || 'website',
   tsField: process.env.TS_FIELD || 'form_ts',
@@ -351,6 +356,21 @@ function getTransport() {
     auth: CFG.mail.user ? { user: CFG.mail.user, pass: CFG.mail.pass } : undefined,
   });
   return transporter;
+}
+
+// Anweisung 91: zweiter Versandweg, gleicher SMTP-Server, anderes Postfach.
+// null, wenn nicht eingerichtet (dann bleibt es beim alten Warnweg ueber getTransport()).
+let transporter2 = null;
+function getTransport2() {
+  if (!CFG.mail.user2 || !CFG.mail.pass2) return null;
+  if (transporter2) return transporter2;
+  transporter2 = nodemailer.createTransport({
+    host: CFG.mail.host,
+    port: CFG.mail.port,
+    secure: CFG.mail.secure,
+    auth: { user: CFG.mail.user2, pass: CFG.mail.pass2 },
+  });
+  return transporter2;
 }
 
 function buildBody(def, kennung, fields, files, reasons) {
@@ -744,18 +764,22 @@ function rezeptAck(def, fields) {
   return { subject: 'Ihr Rezept ist bei uns angekommen', text };
 }
 
-async function deliver(def, kennung, fields, files, verdacht, reasons) {
-  const t = getTransport();
-  const to =
-    def.toBewerbung && CFG.mail.toBewerbung ? CFG.mail.toBewerbung : CFG.mail.to;
+// Anweisung 91: `weg` waehlt den Versandweg. Standard = Hauptweg (SMTP_USER, MAIL_FROM,
+// Empfaenger je Formular). Zweiter Weg: { t: getTransport2(), from: SMTP2_USER,
+// to: MAIL_FAILOVER, prefix: '[Zustellfehler, ueber Ausweichweg] ' }.
+async function deliver(def, kennung, fields, files, verdacht, reasons, weg = {}) {
+  const t = weg.t || getTransport();
+  const from = weg.from || CFG.mail.from;
+  const to = weg.to ||
+    (def.toBewerbung && CFG.mail.toBewerbung ? CFG.mail.toBewerbung : CFG.mail.to);
   const replyTo = fields.email && isValidEmail(fields.email) ? fields.email : undefined;
 
   const mail = {
-    from: CFG.mail.from,
+    from,
     to,
     replyTo, // Antwort geht direkt an den Absender (3.2 Punkt 9)
-    subject: subjectFor(def, fields, verdacht), // vom Dienst gesetzt, nie frei aus dem Formular (3.2 Punkt 2)
-    text: buildBody(def, kennung, fields, files, reasons),
+    subject: (weg.prefix || '') + subjectFor(def, fields, verdacht), // vom Dienst gesetzt, nie frei aus dem Formular (3.2 Punkt 2)
+    text: (weg.hinweis || '') + buildBody(def, kennung, fields, files, reasons),
   };
   if (files && files.length) {
     mail.attachments = files.map((f) => ({ filename: f.filename, content: f.buffer }));
@@ -794,7 +818,7 @@ async function deliver(def, kennung, fields, files, verdacht, reasons) {
       if (ack.html) ack.html = ack.html + foot.html;
       // Anweisung 84: antwortet ein Bewerber auf die Bestaetigung, landet es in bewerbung@.
       if (def.bewerbung) ack.replyTo = BEWERBUNG_MAIL;
-      await t.sendMail({ from: CFG.mail.from, to: replyTo, ...ack });
+      await t.sendMail({ from, to: replyTo, ...ack });
     } catch (e) {
       errlog('Eingangsbestaetigung fehlgeschlagen', e.message);
     }
@@ -1084,7 +1108,27 @@ async function handleForm(req, res) {
   } catch (e) {
     // Anfrage ist gespeichert -> nicht verloren. Fehler muss auffallen (3.2 Punkt 13).
     errlog('mail send failed', kennung, base, e.message);
-    if (CFG.mail.failover) {
+    const t2 = getTransport2();
+    if (CFG.mail.failover && t2) {
+      // Anweisung 91: vollstaendige Anfrage (mit Anhaengen und Eingangsbestaetigung)
+      // ueber das zweite Postfach. Der Waechter auf dem Server meldet den Hauptfehler trotzdem.
+      try {
+        await deliver(def, kennung, fields, files, verdacht, reasons, {
+          t: t2,
+          from: CFG.mail.user2,
+          to: CFG.mail.failover,
+          prefix: '[Zustellfehler, über Ausweichweg] ',
+          hinweis: `ACHTUNG: Der normale Versand ist fehlgeschlagen (${String(e.message).slice(0, 120)}).
+` +
+            `Diese Anfrage kommt deshalb über den Ausweichweg. Ablage: ${kennung}/${base}
+
+`,
+        });
+        log('ok ausweichweg', kennung, base, verdacht ? '(Verdacht)' : '');
+      } catch (e2) {
+        errlog('failover notify failed', kennung, base, e2.message);
+      }
+    } else if (CFG.mail.failover) {
       try {
         await getTransport().sendMail({
           from: CFG.mail.from,
