@@ -7,6 +7,8 @@ import Stempel from "../components/Stempel.astro";
 import kochAppTabletPass from "../assets/bilder/koeche-am-pass-mit-tablet.jpg";
 import leerenPassMorgens from "../assets/bilder/leerer-pass-morgens.jpg";
 import waageZutaten from "../assets/bilder/waage-zutaten.jpg";
+import TeamFoto from "../components/TeamFoto.astro";
+import koecheTeam from "../assets/bilder/koeche-team-im-einsatz.jpg";
 import appKochmodus1 from "../assets/bilder/app-kochmodus-schritt1.png";
 import appPortionsrechner from "../assets/bilder/app-rezept-detail-portionsrechner.png";
 import appRezepteListe from "../assets/bilder/app-rezepte-liste.png";
@@ -403,6 +405,8 @@ const schema = [
           <a href="/personal" data-cta-location="rechtssicherheit" class="btn btn-secondary">Mehr zu Schulung und Personal</a>
         </div>
       </div>
+      {/* Anweisung 90, Teil 2: echtes Teamfoto unter Text und Knopf */}
+      <TeamFoto src={koecheTeam} alt="Sieben Köche von Avorix in schwarzer Kochjacke, Schürze und weißer Kochmütze, nebeneinander in einer hellen Halle" unterschrift="Avorix-Köche im Einsatz." />
     </div>
   </section>
 

@@ -2206,3 +2206,112 @@ test.describe('A89: KI-Hinweis Fußzeile', () => {
     expect(html).not.toContain(EN);
   });
 });
+
+/*
+ * A90: Echte Fotos aus dem Einsatz. Teamfoto auf / und /en/, Titelbild
+ * /fuer-catering/, Kuechenfoto auf /personal/ und /en/staff/.
+ * /personal/koch-mieten/ bleibt ausdruecklich ohne Foto.
+ */
+test.describe('A90: Echte Fotos', () => {
+  const FOTOS = [
+    { pfad: '/', datei: 'koeche-team-im-einsatz', w: '1835', h: '1032', breit: false,
+      alt: 'Sieben Köche von Avorix in schwarzer Kochjacke, Schürze und weißer Kochmütze, nebeneinander in einer hellen Halle',
+      cap: 'Avorix-Köche im Einsatz.', davor: 'Mehr zu Schulung und Personal' },
+    { pfad: '/en/', datei: 'koeche-team-im-einsatz', w: '1835', h: '1032', breit: false,
+      alt: "Seven Avorix chefs in black chef's jackets, aprons and white toques, standing side by side in a bright hall",
+      cap: 'Avorix chefs on assignment.', davor: 'More on training and staff' },
+    { pfad: '/personal/', datei: 'koeche-produktionskueche', w: '2048', h: '1152', breit: true,
+      alt: 'Köche von Avorix bei der Arbeit in einer Großküche, vorne Bleche mit Zucchini und Tomatensoße',
+      cap: 'Avorix-Köche bei der Arbeit.', davor: 'Jobs bei Avorix' },
+    { pfad: '/en/staff/', datei: 'koeche-produktionskueche', w: '2048', h: '1152', breit: true,
+      alt: 'Avorix chefs at work in a large commercial kitchen, trays of courgette and tomato sauce in front',
+      cap: 'Avorix chefs at work.', davor: 'We do not send kitchen assistants.' },
+  ];
+
+  for (const f of FOTOS) {
+    test(`${f.pfad}: Foto an der Stelle, Alt, Unterschrift, width/height`, async ({ page }) => {
+      await page.goto(f.pfad);
+      const fig = page.locator('figure.team-foto');
+      await expect(fig).toHaveCount(1);
+      const d = await fig.evaluate((el) => {
+        const img = el.querySelector('img');
+        // Text, der im Dokument vor dem Foto steht (gleicher Abschnitt)
+        const sek = el.closest('section');
+        const vorher = [];
+        for (const n of sek.querySelectorAll('p, a, h2')) {
+          if (n.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) vorher.push(n.textContent.trim());
+        }
+        return {
+          src: img.getAttribute('src'), srcset: img.getAttribute('srcset') || '',
+          w: img.getAttribute('width'), h: img.getAttribute('height'), alt: img.getAttribute('alt'),
+          loading: img.getAttribute('loading'), cap: el.querySelector('figcaption').textContent.trim(),
+          breit: el.classList.contains('team-foto--breit'), vorher: vorher.join(' | '),
+        };
+      });
+      expect(d.src).toContain(f.datei);
+      expect(d.src).toMatch(/\.webp$/);
+      expect(d.srcset.split(',').length).toBeGreaterThanOrEqual(3);
+      expect([d.w, d.h]).toEqual([f.w, f.h]);
+      expect(d.alt).toBe(f.alt);
+      expect(d.cap).toBe(f.cap);
+      expect(d.loading).toBe('lazy');
+      expect(d.breit).toBe(f.breit);
+      expect(d.vorher).toContain(f.davor);
+    });
+  }
+
+  test('Seitenverhältnis: Desktop 16:9, Handy Team 3:2 und Küche 16:9', async ({ page }) => {
+    const verh = async () => page.$eval('figure.team-foto img', (i) => {
+      const r = i.getBoundingClientRect(); return r.width / r.height;
+    });
+    for (const [b, pfad, soll] of [[1440, '/', 1835 / 1032], [390, '/', 1.5], [1440, '/personal/', 16 / 9], [390, '/personal/', 16 / 9], [390, '/en/staff/', 16 / 9]]) {
+      await page.setViewportSize({ width: b, height: 900 });
+      await page.goto(pfad);
+      expect(Math.abs((await verh()) - soll)).toBeLessThan(0.02);
+    }
+  });
+
+  test('/fuer-catering/: neues Titelbild, kein catering-aufbau, og:image 1200x630', async ({ page, request }) => {
+    const html = await (await request.get('/fuer-catering/')).text();
+    expect(html).not.toContain('catering-aufbau');
+    await page.goto('/fuer-catering/');
+    const img = page.locator('.hero-media.hero-media--ausgabe img');
+    await expect(img).toHaveCount(1);
+    expect(await img.getAttribute('src')).toContain('veranstaltung-ausgabestrecke');
+    expect(await img.getAttribute('src')).not.toContain('vorschau');
+    expect(await img.getAttribute('width')).toBe('1152');
+    expect(await img.getAttribute('height')).toBe('1536');
+    expect(await img.getAttribute('loading')).toBe('eager');
+    expect(await img.getAttribute('fetchpriority')).toBe('high');
+    expect(await img.getAttribute('alt')).toBe('Lange Ausgabestrecke bei einer Veranstaltung: Holzregale mit Kräutern, Desserts in Gläsern, dahinter ein Koch mit Kochmütze');
+    for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      const url = await page.getAttribute(sel, 'content');
+      expect(url).toContain('veranstaltung-ausgabestrecke-vorschau-1200x630');
+      expect(url).toMatch(/\.jpe?g$/);
+    }
+    await expect(page.locator('figure.team-foto')).toHaveCount(0);
+  });
+
+  test('/fuer-catering/: Handy setzt object-position 50% 55%', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/fuer-catering/');
+    expect(await page.$eval('.hero-media--ausgabe img', (i) => getComputedStyle(i).objectPosition)).toBe('50% 55%');
+  });
+
+  test('/personal/koch-mieten/ und Städteseiten ohne neue Fotos', async ({ request }) => {
+    for (const pfad of ['/personal/koch-mieten/', '/personal/bodensee/']) {
+      const html = await (await request.get(pfad)).text();
+      expect(html).not.toContain('team-foto');
+      expect(html).not.toContain('koeche-produktionskueche');
+      expect(html).not.toContain('koeche-team-im-einsatz');
+    }
+  });
+
+  test('Handy 390px: kein seitliches Scrollen auf den fünf Seiten', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const pfad of ['/', '/en/', '/fuer-catering/', '/personal/', '/en/staff/']) {
+      await page.goto(pfad);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+  });
+});

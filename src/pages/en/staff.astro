@@ -5,6 +5,8 @@ import Altcha from "../../components/Altcha.astro";
 import { Image, getImage } from "astro:assets";
 import Stempel from "../../components/Stempel.astro";
 import dampfTopf from "../../assets/bilder/dampf-topf.jpg";
+import TeamFoto from "../../components/TeamFoto.astro";
+import koecheKueche from "../../assets/bilder/koeche-produktionskueche.jpg";
 
 const ogImg = await getImage({ src: dampfTopf, width: 1200, format: "jpeg" });
 const ogImageAlt = "Steam rising from a stainless steel pot on the gas range of a professional kitchen";
@@ -280,6 +282,8 @@ const schemaOrg = [
       <p class="leading-relaxed max-w-[var(--spalte-text)] mb-8" style="color: var(--druck)">
         Our chefs are permanently employed by Avorix and fully insured. Everyone we send is a trained chef with years of kitchen experience. <strong>We do not send kitchen assistants.</strong> We work in Germany and Austria.
       </p>
+      {/* Anweisung 90, Teil 4: echtes Kuechenfoto */}
+      <TeamFoto src={koecheKueche} breit alt="Avorix chefs at work in a large commercial kitchen, trays of courgette and tomato sauce in front" unterschrift="Avorix chefs at work." />
       <h3 class="mb-4">The hired chef leaves eventually. What he knows stays.</h3>
       <p class="leading-relaxed max-w-[var(--spalte-text)] mb-8" style="color: var(--druck)">
         Our chefs work with the Avorix Cook App and keep documenting as they go. You pay for staff and build our system into your kitchen along the way. With a conventional staffing agency, nothing remains once the placement ends. <strong>With us, the knowledge remains.</strong>
