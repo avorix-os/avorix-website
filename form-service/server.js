@@ -104,6 +104,8 @@ const LABELS = {
   arbeitserlaubnis: 'Arbeitserlaubnis',
   // Anweisung 75
   rezept_text: 'Rezept oder Anmerkung',
+  // Anweisung 92
+  zeit: 'Passt meistens',
   // Anweisung 76: Profil-Seite
   profil_freigabe: 'Freigabe',
   wege: 'Wege',
@@ -414,8 +416,12 @@ function buildBody(def, kennung, fields, files, reasons) {
     if (fld.name === 'newsletter') {
       val = fields.newsletter ? 'JA – eingewilligt' : 'nein – nicht eingewilligt';
     }
+    // Anweisung 92: Wunschzeit als Klartext.
+    if (fld.name === 'zeit' && def.termin) val = ZEIT_LABELS[val] || ZEIT_LABELS.egal;
     lines.push(`${label}: ${val || '—'}`);
   }
+  // Anweisung 92: Sprache der Terminanfrage (Antwort in dieser Sprache).
+  if (def.termin) lines.push(`Sprache: ${def.lang === 'en' ? 'Englisch' : 'Deutsch'}`);
   if (files && files.length) {
     lines.push('');
     lines.push(`Anhänge: ${files.length}`);
@@ -455,6 +461,10 @@ function subjectFor(def, fields, verdacht) {
     // Anweisung 66: zum Vorsortieren. Nur bei "Nein oder unklar", nicht bei
     // "keine Angabe" (dort ist offen, ob eine Erlaubnis besteht).
     if (fields.arbeitserlaubnis === 'Nein oder unklar') s += ' · ohne Arbeitserlaubnis';
+  } else if (def.termin) {
+    // Anweisung 92: "Terminanfrage App-Demo[ (Englisch)]: [Name], [Betrieb]" (Betrieb optional).
+    s = `${def.subject}: ${fields.name}`;
+    if (fields.betrieb && String(fields.betrieb).trim()) s += `, ${fields.betrieb}`;
   } else if (def.rezept) {
     // Anweisung 75: "Rezept für App-Demo: [Name], [Betrieb]" (Betrieb optional).
     s = `Rezept für App-Demo: ${fields.name}`;
@@ -735,6 +745,41 @@ function bewerbungProfilAck(fields) {
 // Anweisung 75: Eingangsbestaetigung fuer das Rezeptformular (Teil 4a), DE/EN,
 // mit Name und derselben Telefonzeile wie die uebrigen Bestaetigungen. Der
 // Pflichtfooter (Anweisung 61, Teil 7) kommt in deliver() dazu.
+// Anweisung 92: Wunschzeit der Terminanfrage. Erlaubte Werte; alles andere -> egal.
+const ZEIT_WERTE = ['vormittags', 'nachmittags', 'egal'];
+const ZEIT_LABELS = { vormittags: 'Vormittags', nachmittags: 'Nachmittags', egal: 'Beides geht' };
+
+// Anweisung 92, Teil 4a: Eingangsbestaetigung der Terminanfrage. Rezept-Satz
+// wortgleich aus Anweisung 75, Teil 3. Pflichtfooter kommt in deliver() dazu.
+function terminAck(def, fields) {
+  if (def.lang === 'en') {
+    const text = [
+      `Hello ${fields.name},`,
+      '',
+      'thank you for your request. Within two working days we will send you two suggested times for the demo, 30 minutes. All you do then is reply with the one that works.',
+      '',
+      'Would you like to see your own dish in the demo? Send a photo of the recipe to info@avorix.de by the day before your appointment.',
+      '',
+      'If it is urgent, call us on 07541 3973915.',
+      '',
+      'Your Avorix team',
+    ].join('\n');
+    return { subject: 'Your demo request has arrived', text };
+  }
+  const text = [
+    `Guten Tag ${fields.name},`,
+    '',
+    'danke für Ihre Anfrage. Wir schicken Ihnen innerhalb von zwei Werktagen zwei Terminvorschläge für die Demo, 30 Minuten. Sie antworten dann nur noch mit dem, der passt.',
+    '',
+    'Möchten Sie in der Demo Ihr eigenes Gericht sehen? Schicken Sie uns bis einen Tag vor dem Termin ein Foto des Rezepts an info@avorix.de.',
+    '',
+    'Wenn es eilig ist, erreichen Sie uns unter 07541 3973915.',
+    '',
+    'Ihr Avorix-Team',
+  ].join('\n');
+  return { subject: 'Ihre Anfrage für die App-Demo ist angekommen', text };
+}
+
 function rezeptAck(def, fields) {
   if (def.lang === 'en') {
     const text = [
@@ -803,6 +848,8 @@ async function deliver(def, kennung, fields, files, verdacht, reasons, weg = {})
             : bewerbungAck(fields);
       } else if (def.rezept) {
         ack = rezeptAck(def, fields);
+      } else if (def.termin) {
+        ack = terminAck(def, fields);
       } else {
         ack = {
           subject: def.lang === 'en' ? 'We received your enquiry' : 'Ihre Anfrage bei Avorix',
@@ -1027,6 +1074,12 @@ async function handleForm(req, res) {
     }
   }
 
+  // Anweisung 92: Wunschzeit vor der Pruefung vereinheitlichen. Leer oder fremd -> egal.
+  if (def.termin) {
+    const z = String(fields.zeit || '').trim();
+    fields.zeit = ZEIT_WERTE.includes(z) ? z : 'egal';
+  }
+
   // --- Validierung (3.2 Punkt 3 + 4) ---
   for (const fld of def.fields) {
     let v = fields[fld.name];
@@ -1118,11 +1171,8 @@ async function handleForm(req, res) {
           from: CFG.mail.user2,
           to: CFG.mail.failover,
           prefix: '[Zustellfehler, über Ausweichweg] ',
-          hinweis: `ACHTUNG: Der normale Versand ist fehlgeschlagen (${String(e.message).slice(0, 120)}).
-` +
-            `Diese Anfrage kommt deshalb über den Ausweichweg. Ablage: ${kennung}/${base}
-
-`,
+          hinweis: `ACHTUNG: Der normale Versand ist fehlgeschlagen (${String(e.message).slice(0, 120)}).\n` +
+            `Diese Anfrage kommt deshalb über den Ausweichweg. Ablage: ${kennung}/${base}\n\n`,
         });
         log('ok ausweichweg', kennung, base, verdacht ? '(Verdacht)' : '');
       } catch (e2) {

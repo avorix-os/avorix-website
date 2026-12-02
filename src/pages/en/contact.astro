@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Altcha from "../../components/Altcha.astro";
 import RezeptFormular from "../../components/RezeptFormular.astro";
+import TerminKarte from "../../components/TerminKarte.astro";
 
 
 const schema = {
@@ -33,22 +34,10 @@ const schema = {
       <h1 class="mb-4">Book a Demo</h1>
       <p class="lead mb-10 max-w-[var(--spalte-text)]" style="color: var(--druck)">Get to know Avorix in a personal demo call. We'll show you exactly how our solution supports your kitchen operations.</p>
 
-      {/* Calendly Booking Widget */}
-      <div class="card card-text mb-16">
-        <h2 class="mb-6" style="color:var(--druck)">Book Your Demo Directly</h2>
-        <p class="mb-6 max-w-[var(--spalte-text)]" style="color: var(--druck)">Pick a free slot in our calendar — <strong>no phone calls, no waiting</strong>.</p>
-        <a
-          href="https://calendly.com/avorix/kostenfreies-erstgesprach"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-primary"
-        >
-          Select a Time
-        </a>
-        <p class="text-sm mt-6" style="color: var(--druck)">Free &amp; no obligation · 30 minutes</p>
-      </div>
+      {/* Anweisung 92: demo request instead of Calendly. */}
+      <TerminKarte lang="en" class="mb-16" />
 
-      {/* Anweisung 75: recipe demo block, directly under the calendar. */}
+      {/* Anweisung 75: recipe demo block, directly under the demo request. */}
       <RezeptFormular lang="en" />
 
       <p class="eyebrow mb-8">Or send us a message</p>

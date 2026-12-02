@@ -11,7 +11,8 @@ const DISPOSABLE = require('./disposable-domains');
 const FREITEXT = ['hinweis', 'message', 'nachricht', 'kuechenproblem', 'kuechenteam'];
 
 // V4 gilt nur fuer die deutschen Kundenformulare (nicht Bewerbung, nicht en-*).
-const DEUTSCHE_KUNDENFORMULARE = ['personal', 'kontakt', 'pilot', 'leitfaden', 'vorlage-inventur', 'vorlage-kalkulation'];
+// Anweisung 92: `termin` (DE-Terminanfrage) gehoert dazu, `en-termin` nicht.
+const DEUTSCHE_KUNDENFORMULARE = ['personal', 'kontakt', 'pilot', 'leitfaden', 'vorlage-inventur', 'vorlage-kalkulation', 'termin'];
 
 // Download-Formulare zaehlen bei V5 nicht mit (Teil 2 V5).
 const DOWNLOAD_FORMULARE = ['leitfaden', 'vorlage-inventur', 'vorlage-kalkulation'];
