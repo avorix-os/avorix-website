@@ -6,6 +6,8 @@ import Altcha from "../components/Altcha.astro";
 import Erklaerfilm from "../components/Erklaerfilm.astro";
 import PartnerSlider from "../components/PartnerSlider.astro";
 import dampfTopf from "../assets/bilder/dampf-topf.jpg";
+import TeamFoto from "../components/TeamFoto.astro";
+import koecheKueche from "../assets/bilder/koeche-produktionskueche.jpg";
 
 const ogImg = await getImage({ src: dampfTopf, width: 1200, format: "jpeg" });
 const ogImageAlt = "Dampf über einem Edelstahltopf auf dem Gasherd einer Profiküche";
@@ -336,6 +338,8 @@ const schema = [
       <p class="max-w-[var(--spalte-text)] mt-6" style="color: var(--druck)">
         Du bist selbst Koch und suchst eine Stelle? Dann geht es hier entlang: <a href="/jobs/" class="typo-link">Jobs bei Avorix</a>.
       </p>
+      {/* Anweisung 90, Teil 4: echtes Kuechenfoto (nicht auf /personal/koch-mieten/) */}
+      <TeamFoto src={koecheKueche} breit alt="Köche von Avorix bei der Arbeit in einer Großküche, vorne Bleche mit Zucchini und Tomatensoße" unterschrift="Avorix-Köche bei der Arbeit." />
     </div>
   </section>
 

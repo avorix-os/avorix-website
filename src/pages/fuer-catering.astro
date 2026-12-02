@@ -2,10 +2,13 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Stempel from "../components/Stempel.astro";
 import { Image, getImage } from "astro:assets";
-import cateringAufbau from "../assets/bilder/catering-aufbau.png";
+// Anweisung 90, Teil 3: echtes Foto statt KI-Bild. Vorschaubild beim Teilen ist
+// die eigene 1200x630-Fassung, das hochkante Titelbild wuerde sonst beschnitten.
+import ausgabestrecke from "../assets/bilder/veranstaltung-ausgabestrecke.jpg";
+import ausgabestreckeVorschau from "../assets/bilder/veranstaltung-ausgabestrecke-vorschau-1200x630.jpg";
 
-const ogImg = await getImage({ src: cateringAufbau, width: 1200, format: "webp" });
-const ogImageAlt = "Aufgebaute Cateringstrecke mit Chafing-Dishes und gestapelten Tellern in einem hellen Veranstaltungssaal";
+const ogImg = await getImage({ src: ausgabestreckeVorschau, width: 1200, format: "jpeg" });
+const ogImageAlt = "Lange Ausgabestrecke bei einer Veranstaltung: Holzregale mit Kräutern, Desserts in Gläsern, dahinter ein Koch mit Kochmütze";
 
 const schema = [
   {
@@ -54,11 +57,11 @@ const schema = [
           <Stempel />
         </div>
       </div>
-      <div class="hero-media">
+      <div class="hero-media hero-media--ausgabe">
         <Image
-          src={cateringAufbau}
+          src={ausgabestrecke}
           alt={ogImageAlt}
-          widths={[480, 800, 1200, 1600]}
+          widths={[480, 800, 1152]}
           sizes="(max-width: 900px) 100vw, 528px"
           loading="eager"
           fetchpriority="high"
@@ -240,3 +243,10 @@ document.querySelectorAll('.faq-item').forEach(function(item) {
   });
 });
 </script>
+
+<style>
+/* Anweisung 90, Teil 3: am Handy ist der Rahmen flach, 55 % zeigt Banner, Tresen und Koch. */
+@media (max-width: 899px) {
+  .hero-media--ausgabe img { object-position: 50% 55%; }
+}
+</style>
