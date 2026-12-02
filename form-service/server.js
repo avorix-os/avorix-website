@@ -756,7 +756,7 @@ function terminAck(def, fields) {
     const text = [
       `Hello ${fields.name},`,
       '',
-      'thank you for your request. Within one working day we will send you two suggested times for the demo, 30 minutes. All you do then is reply with the one that works.',
+      'thank you for your request. Within two working days we will send you two suggested times for the demo, 30 minutes. All you do then is reply with the one that works.',
       '',
       'Would you like to see your own dish in the demo? Send a photo of the recipe to info@avorix.de by the day before your appointment.',
       '',
@@ -769,7 +769,7 @@ function terminAck(def, fields) {
   const text = [
     `Guten Tag ${fields.name},`,
     '',
-    'danke für Ihre Anfrage. Wir schicken Ihnen innerhalb eines Werktags zwei Terminvorschläge für die Demo, 30 Minuten. Sie antworten dann nur noch mit dem, der passt.',
+    'danke für Ihre Anfrage. Wir schicken Ihnen innerhalb von zwei Werktagen zwei Terminvorschläge für die Demo, 30 Minuten. Sie antworten dann nur noch mit dem, der passt.',
     '',
     'Möchten Sie in der Demo Ihr eigenes Gericht sehen? Schicken Sie uns bis einen Tag vor dem Termin ein Foto des Rezepts an info@avorix.de.',
     '',
