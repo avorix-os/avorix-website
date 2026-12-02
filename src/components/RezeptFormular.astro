@@ -2,13 +2,12 @@
 // Anweisung 75: Rezept fuer die App-Demo. Upload (Foto/PDF) ODER Freitext,
 // mindestens eines. Eigene Kennung im Formular-Dienst (`rezept` / `en-rezept`),
 // eigene Fehleranzeige (Server-`error`-Code wird clientseitig uebersetzt),
-// Erfolgsmeldung mit Calendly-Link, Messereignis `rezept_demo`.
+// Erfolgsmeldung mit Knopf zur Terminanfrage (Anweisung 92), Messereignis `rezept_demo`.
 import Altcha from "./Altcha.astro";
 
 interface Props { lang?: "de" | "en"; }
 const { lang = "de" } = Astro.props as Props;
 const kennung = lang === "en" ? "en-rezept" : "rezept";
-const CAL = "https://calendly.com/avorix/kostenfreies-erstgesprach";
 const DS = lang === "en" ? "/en/privacy" : "/datenschutz";
 
 const T = {
@@ -26,8 +25,9 @@ const T = {
     fehlerKeinFoto: "Bitte schicken Sie uns ein Foto des Rezepts oder schreiben Sie es ins Feld „Rezept oder Anmerkung“.",
     fehlerDatei: "Diese Datei können wir nicht annehmen. Bitte schicken Sie JPG, PNG oder PDF, höchstens drei Dateien und zusammen bis 10 MB.",
     fehlerAllg: "Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie uns an info@avorix.de.",
-    erfolgPre: "Danke, Ihr Rezept ist angekommen. Wir legen es in der Koch-App an und melden uns innerhalb von zwei Werktagen mit zwei Bildern davon. Den Demo-Termin können Sie schon jetzt festmachen: ",
-    erfolgLink: "Termin auswählen",
+    erfolgPre: "Danke, Ihr Rezept ist angekommen. Wir legen es in der Koch-App an und melden uns innerhalb von zwei Werktagen mit zwei Bildern davon. Den Demo-Termin können Sie schon jetzt anfragen: ",
+    erfolgLink: "Termin anfragen",
+    terminAnker: "#termin",
   },
   en: {
     anchor: "recipe",
@@ -43,8 +43,9 @@ const T = {
     fehlerKeinFoto: "Please send us a photo of the recipe or write it in the field “Recipe or note”.",
     fehlerDatei: "We can't accept this file. Please send JPG, PNG or PDF, no more than three files and 10 MB in total.",
     fehlerAllg: "That did not work just now. Please try again or write to us at info@avorix.de.",
-    erfolgPre: "Thank you, your recipe has arrived. We will set it up in the Cook App and get back to you within two working days with two screenshots of it. You can already book the demo now: ",
-    erfolgLink: "Select a Time",
+    erfolgPre: "Thank you, your recipe has arrived. We will set it up in the Cook App and get back to you within two working days with two screenshots of it. You can already request your demo now: ",
+    erfolgLink: "Request a time",
+    terminAnker: "#appointment",
   },
 }[lang];
 ---
@@ -93,7 +94,7 @@ const T = {
   </form>
 
   <div class="rz-danke" data-rz-danke role="status" tabindex="-1" hidden>
-    <p>{T.erfolgPre}<a href={CAL} target="_blank" rel="noopener" class="btn btn-primary rz-danke-btn">{T.erfolgLink}</a></p>
+    <p>{T.erfolgPre}<a href={T.terminAnker} class="btn btn-primary rz-danke-btn">{T.erfolgLink}</a></p>
   </div>
 </div>
 

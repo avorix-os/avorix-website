@@ -1,0 +1,156 @@
+---
+// Anweisung 92: Terminanfrage fuer die App-Demo, ersetzt die Calendly-Karte auf
+// /kontakt/ und /en/contact/. Laeuft ueber den eigenen Formular-Dienst
+// (Kennung `termin` / `en-termin`) mit dem gemeinsamen Baustein formular.ts
+// (ALTCHA, Fehlermeldung mit Telefon, Verdacht, Anzeigen-Kennung).
+// Ereignis `demo_termin` nur bei ok && !verdacht, genau einmal.
+import Altcha from "./Altcha.astro";
+
+interface Props { lang?: "de" | "en"; class?: string; }
+const { lang = "de", class: extraClass = "" } = Astro.props as Props;
+const kennung = lang === "en" ? "en-termin" : "termin";
+const DS = lang === "en" ? "/en/privacy" : "/datenschutz";
+
+const T = {
+  de: {
+    anchor: "termin",
+    h: "Demo-Termin anfragen",
+    textPre: "Sagen Sie uns, wann es Ihnen meistens passt. Wir schicken Ihnen innerhalb eines Werktags zwei Terminvorschläge per E-Mail. ",
+    textFett: "Sie antworten nur noch mit dem, der passt.",
+    name: "Name", email: "E-Mail", betrieb: "Betrieb",
+    zeitFrage: "Wann passt es Ihnen meistens?",
+    zeiten: [["vormittags", "Vormittags"], ["nachmittags", "Nachmittags"], ["egal", "Beides geht"]],
+    button: "Termin anfragen", sending: "Wird gesendet…",
+    kosten: "Kostenlos & unverbindlich · 30 Minuten",
+    dsPre: "Wir verarbeiten Ihre Angaben zur Bearbeitung Ihrer Anfrage. Weitere Informationen finden Sie in unserer ",
+    dsLink: "Datenschutzerklärung", dsPost: ".",
+    dankePre: "Danke, Ihre Anfrage ist angekommen. Sie bekommen innerhalb eines Werktags zwei Terminvorschläge per E-Mail. Möchten Sie in der Demo Ihr eigenes Gericht sehen? ",
+    dankeLink: "Schicken Sie uns vorher ein Rezept.",
+    rezeptAnker: "#rezept",
+  },
+  en: {
+    anchor: "appointment",
+    h: "Request Your Demo",
+    textPre: "Tell us when usually suits you. Within one working day we will email you two suggested times. ",
+    textFett: "All you do is reply with the one that works.",
+    name: "Name", email: "Email", betrieb: "Business",
+    zeitFrage: "When usually suits you?",
+    zeiten: [["vormittags", "Mornings"], ["nachmittags", "Afternoons"], ["egal", "Either"]],
+    button: "Request a time", sending: "Sending…",
+    kosten: "Free & no obligation · 30 minutes",
+    dsPre: "We process the information you provide to handle your enquiry. For more information, please see our ",
+    dsLink: "privacy policy", dsPost: ".",
+    dankePre: "Thank you, your request has arrived. Within one working day you will receive two suggested times by email. Would you like to see your own dish in the demo? ",
+    dankeLink: "Send us a recipe first.",
+    rezeptAnker: "#recipe",
+  },
+}[lang];
+---
+<div class={`card flex flex-col tk-card ${extraClass}`} id={T.anchor}>
+  <h2 class="mb-6" style="color:var(--druck)">{T.h}</h2>
+  <p class="mb-6" style="color: var(--druck)">{T.textPre}<strong>{T.textFett}</strong></p>
+
+  <form class="tk-form space-y-4" action="/api/formular" method="POST" data-termin-form data-lang={lang} data-kennung={kennung}>
+    <input type="hidden" name="formular" value={kennung} />
+    <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <input type="hidden" name="form_ts" value="" data-tk-ts />
+
+    <div>
+      <label for={`tk-${lang}-name`} class="tk-label">{T.name} <span style="color:var(--akzent)">*</span></label>
+      <input type="text" id={`tk-${lang}-name`} name="name" required autocomplete="name" class="tk-field w-full" />
+    </div>
+    <div>
+      <label for={`tk-${lang}-email`} class="tk-label">{T.email} <span style="color:var(--akzent)">*</span></label>
+      <input type="email" id={`tk-${lang}-email`} name="email" required autocomplete="email" class="tk-field w-full" />
+    </div>
+    <div>
+      <label for={`tk-${lang}-betrieb`} class="tk-label">{T.betrieb}</label>
+      <input type="text" id={`tk-${lang}-betrieb`} name="betrieb" autocomplete="organization" class="tk-field w-full" />
+    </div>
+    <fieldset class="tk-zeit">
+      <legend class="tk-label">{T.zeitFrage}</legend>
+      <div class="tk-zeit-knoepfe">
+        {T.zeiten.map(([wert, text]) => (
+          <label class="tk-zeit-knopf">
+            <input type="radio" name="zeit" value={wert} checked={wert === "egal"} />
+            <span>{text}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <Altcha sprache={lang} />
+
+    <button type="submit" class="btn btn-primary w-full" data-tk-sending={T.sending}>{T.button}</button>
+
+    <p class="text-sm" style="color: var(--druck)">{T.kosten}</p>
+    <p class="formular-hinweis">
+      {T.dsPre}<a href={DS} class="typo-link">{T.dsLink}</a>{T.dsPost}
+    </p>
+  </form>
+
+  <div class="tk-danke" data-tk-danke role="status" tabindex="-1" hidden>
+    <p>{T.dankePre}<a href={T.rezeptAnker} class="typo-link"><strong>{T.dankeLink}</strong></a></p>
+  </div>
+</div>
+
+<style>
+  .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .tk-card { scroll-margin-top: 96px; }
+  .tk-label { display: block; font-size: 14px; font-weight: 500; color: var(--druck); margin-bottom: 8px; }
+  .tk-field {
+    display: block; width: 100%; background: var(--flaeche); border: 1px solid var(--linie);
+    border-radius: var(--radius); padding: 16px; font-size: 16px; font-family: var(--f-body);
+    color: var(--druck); outline: none; box-sizing: border-box;
+  }
+  .tk-field:focus { border-color: var(--akzent); box-shadow: 0 0 0 3px rgba(168, 83, 43, 0.15); }
+  .tk-zeit { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .tk-zeit legend { padding: 0; }
+  .tk-zeit-knoepfe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tk-zeit-knopf { position: relative; display: block; cursor: pointer; }
+  .tk-zeit-knopf input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tk-zeit-knopf span {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: 48px; padding: 8px 6px; border: 1px solid var(--linie); border-radius: var(--radius);
+    background: var(--flaeche); color: var(--druck); font-size: 15px; line-height: 1.25;
+  }
+  .tk-zeit-knopf input:checked + span { border-color: var(--akzent); box-shadow: inset 0 0 0 1px var(--akzent); font-weight: 600; }
+  .tk-zeit-knopf input:focus-visible + span { box-shadow: 0 0 0 3px rgba(168, 83, 43, 0.25); }
+  .tk-danke p { color: var(--druck); font-size: 17px; line-height: 1.6; }
+  .tk-danke:focus { outline: none; }
+</style>
+
+<script>
+  import { absenden } from '../scripts/formular';
+  document.querySelectorAll<HTMLFormElement>('[data-termin-form]').forEach((form) => {
+    const lang = (form.getAttribute('data-lang') || 'de') as 'de' | 'en';
+    const kennung = form.getAttribute('data-kennung') || 'termin';
+    const ts = form.querySelector<HTMLInputElement>('[data-tk-ts]');
+    if (ts) ts.value = String(Date.now());
+    const danke = form.closest('.tk-card')?.querySelector<HTMLElement>('[data-tk-danke]') || null;
+    let gemeldet = false;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const knopf = form.querySelector<HTMLButtonElement>('[type="submit"]');
+      const label = knopf ? knopf.textContent : '';
+      if (knopf) { knopf.disabled = true; knopf.textContent = knopf.getAttribute('data-tk-sending') || 'Wird gesendet…'; }
+
+      const r = await absenden(form, { sprache: lang });
+
+      if (r.ok) {
+        // Anweisung 92, Teil 5: nur ohne Verdacht, genau einmal.
+        if (!r.verdacht && !gemeldet) {
+          gemeldet = true;
+          const w = window as any;
+          w.dataLayer = w.dataLayer || [];
+          w.dataLayer.push({ event: 'demo_termin', form_name: kennung });
+        }
+        form.hidden = true;
+        if (danke) { danke.hidden = false; danke.focus(); }
+        return;
+      }
+      if (knopf) { knopf.disabled = false; knopf.textContent = label; }
+    });
+  });
+</script>

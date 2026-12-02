@@ -174,6 +174,33 @@ const FORMS = {
     attachments: true,
     rezept: true,
   },
+  // Anweisung 92: Terminanfrage fuer die App-Demo (ersetzt Calendly). Geht an info@.
+  // `zeit` ist freiwillig; fremde oder leere Werte speichert der Dienst als `egal`.
+  // Betreff und Bestaetigung kommen aus eigenen Funktionen in server.js (def.termin).
+  termin: {
+    lang: 'de',
+    subject: 'Terminanfrage App-Demo',
+    fields: [
+      f('name', true, LEN.name, true),
+      f('email', true, LEN.email, true),
+      f('betrieb', false, LEN.betrieb, true),
+      f('zeit', false, LEN.auswahl, true),
+    ],
+    ack: true,
+    termin: true,
+  },
+  'en-termin': {
+    lang: 'en',
+    subject: 'Terminanfrage App-Demo (Englisch)',
+    fields: [
+      f('name', true, LEN.name, true),
+      f('email', true, LEN.email, true),
+      f('betrieb', false, LEN.betrieb, true),
+      f('zeit', false, LEN.auswahl, true),
+    ],
+    ack: true,
+    termin: true,
+  },
   // Sonderfall Leitfaden (Anweisung 45, 2.1):
   // - Redirect-Antwort bei Nicht-JS-Absendung auf die Download-Seite MIT Schraegstrich.
   // - verstecktes Feld `source` wandert in die Mail.

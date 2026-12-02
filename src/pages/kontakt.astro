@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Altcha from "../components/Altcha.astro";
 import RezeptFormular from "../components/RezeptFormular.astro";
+import TerminKarte from "../components/TerminKarte.astro";
 
 
 const schema = {
@@ -34,23 +35,11 @@ const schema = {
       <h1 class="mb-4">App-Demo vereinbaren</h1>
       <p class="lead mb-10 max-w-[var(--spalte-text)]" style="color: var(--druck)">Lernen Sie Avorix in einem persönlichen Demo-Gespräch kennen. Wir zeigen Ihnen, wie unsere Lösung Ihren Küchenbetrieb konkret unterstützt.</p>
 
-      {/* Zwei Wege nebeneinander (Anweisung 12a/9): links die bestehende
-           Kalender-Karte unveraendert, rechts der Personal-Weg. */}
+      {/* Zwei Wege nebeneinander (Anweisung 12a/9). Anweisung 92: links die
+           Terminanfrage statt Calendly, rechts der Personal-Weg. Am Handy
+           steht die Terminkarte zuerst. */}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-16 items-stretch">
-        <div class="card flex flex-col">
-          <h2 class="mb-6" style="color:var(--druck)">Demo-Termin direkt buchen</h2>
-          <p class="mb-6" style="color: var(--druck)">Wählen Sie einfach einen freien Termin in unserem Kalender. <strong>Kein Telefonieren, kein Warten.</strong></p>
-          <a
-            href="https://calendly.com/avorix/kostenfreies-erstgesprach"
-            target="_blank"
-            rel="noopener"
-            class="btn btn-primary"
-            style="margin-top:auto;align-self:flex-start"
-          >
-            Termin auswählen
-          </a>
-          <p class="text-sm mt-6" style="color: var(--druck)">Kostenlos &amp; unverbindlich · 30 Minuten</p>
-        </div>
+        <TerminKarte lang="de" />
 
         <div class="card flex flex-col">
           <h2 class="mb-6" style="color:var(--druck)">Sie brauchen Personal?</h2>
@@ -77,7 +66,7 @@ const schema = {
         </div>
       </div>
 
-      {/* Anweisung 75: Rezept-Demo-Block, unter dem Kalender/Personal. */}
+      {/* Anweisung 75: Rezept-Demo-Block, unter Termin/Personal. */}
       <RezeptFormular lang="de" />
 
       <p class="eyebrow mb-8">Oder schreiben Sie uns</p>

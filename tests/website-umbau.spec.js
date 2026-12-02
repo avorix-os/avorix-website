@@ -2315,3 +2315,169 @@ test.describe('A90: Echte Fotos', () => {
     }
   });
 });
+
+/**
+ * Anweisung 92: Demo-Termin anfragen statt Calendly.
+ * Abnahme 1-4, 6, 7. (5 und 8 = Live-Test mit echtem Versand.)
+ */
+test.describe('A92: Terminanfrage ohne Calendly', () => {
+  const SEITEN = [
+    { pfad: '/kontakt/', anker: '#termin', kennung: 'termin', rezept: '#rezept',
+      h: 'Demo-Termin anfragen',
+      text: 'Sagen Sie uns, wann es Ihnen meistens passt. Wir schicken Ihnen innerhalb eines Werktags zwei Terminvorschläge per E-Mail. Sie antworten nur noch mit dem, der passt.',
+      fett: 'Sie antworten nur noch mit dem, der passt.',
+      labels: ['Name *', 'E-Mail *', 'Betrieb'], frage: 'Wann passt es Ihnen meistens?',
+      zeiten: ['Vormittags', 'Nachmittags', 'Beides geht'], knopf: 'Termin anfragen',
+      kosten: 'Kostenlos & unverbindlich · 30 Minuten',
+      ds: 'Wir verarbeiten Ihre Angaben zur Bearbeitung Ihrer Anfrage. Weitere Informationen finden Sie in unserer Datenschutzerklärung.',
+      danke: 'Danke, Ihre Anfrage ist angekommen. Sie bekommen innerhalb eines Werktags zwei Terminvorschläge per E-Mail. Möchten Sie in der Demo Ihr eigenes Gericht sehen? Schicken Sie uns vorher ein Rezept.',
+      dankeLink: 'Schicken Sie uns vorher ein Rezept.',
+      rzKnopf: 'Termin anfragen',
+      rzDanke: 'Danke, Ihr Rezept ist angekommen. Wir legen es in der Koch-App an und melden uns innerhalb von zwei Werktagen mit zwei Bildern davon. Den Demo-Termin können Sie schon jetzt anfragen: Termin anfragen' },
+    { pfad: '/en/contact/', anker: '#appointment', kennung: 'en-termin', rezept: '#recipe',
+      h: 'Request Your Demo',
+      text: 'Tell us when usually suits you. Within one working day we will email you two suggested times. All you do is reply with the one that works.',
+      fett: 'All you do is reply with the one that works.',
+      labels: ['Name *', 'Email *', 'Business'], frage: 'When usually suits you?',
+      zeiten: ['Mornings', 'Afternoons', 'Either'], knopf: 'Request a time',
+      kosten: 'Free & no obligation · 30 minutes',
+      ds: 'We process the information you provide to handle your enquiry. For more information, please see our privacy policy.',
+      danke: 'Thank you, your request has arrived. Within one working day you will receive two suggested times by email. Would you like to see your own dish in the demo? Send us a recipe first.',
+      dankeLink: 'Send us a recipe first.',
+      rzKnopf: 'Request a time',
+      rzDanke: 'Thank you, your recipe has arrived. We will set it up in the Cook App and get back to you within two working days with two screenshots of it. You can already request your demo now: Request a time' },
+  ];
+
+  for (const s of SEITEN) {
+    test(`${s.pfad}: kein Calendly im ausgelieferten HTML`, async ({ request }) => {
+      const html = await (await request.get(s.pfad)).text();
+      expect(html.toLowerCase()).not.toContain('calendly');
+      expect(html).not.toContain('Demo-Termin direkt buchen');
+      expect(html).not.toContain('Book Your Demo Directly');
+    });
+
+    test(`${s.pfad}: Terminkarte mit Anker, Texten und Feldern`, async ({ page }) => {
+      await page.goto(s.pfad);
+      const karte = page.locator(s.anker);
+      await expect(karte).toHaveCount(1);
+      await expect(karte.locator('h2')).toHaveText(s.h);
+      await expect(karte.locator('p').first()).toHaveText(s.text);
+      await expect(karte.locator('p').first().locator('strong')).toHaveText(s.fett);
+      const form = karte.locator('form');
+      await expect(form.locator('input[name="formular"]')).toHaveValue(s.kennung);
+      await expect(form.locator('input[name="website"]')).toHaveCount(1);
+      await expect(form.locator('input[name="form_ts"]')).toHaveCount(1);
+      await expect(form.locator('altcha-widget')).toHaveCount(1);
+      const labels = await form.locator(':scope > div > label').allInnerTexts();
+      expect(labels.map((t) => t.replace(/\s+/g, ' ').trim())).toEqual(s.labels);
+      await expect(form.locator('input[name="name"]')).toHaveAttribute('autocomplete', 'name');
+      await expect(form.locator('input[name="email"]')).toHaveAttribute('autocomplete', 'email');
+      await expect(form.locator('input[name="betrieb"]')).toHaveAttribute('autocomplete', 'organization');
+      await expect(form.locator('input[name="betrieb"]')).not.toHaveAttribute('required', /.*/);
+      await expect(form.locator('fieldset legend')).toHaveText(s.frage);
+      const radios = form.locator('fieldset input[type="radio"][name="zeit"]');
+      await expect(radios).toHaveCount(3);
+      expect(await radios.evaluateAll((els) => els.map((e) => e.value))).toEqual(['vormittags', 'nachmittags', 'egal']);
+      expect(await radios.evaluateAll((els) => els.map((e) => e.checked))).toEqual([false, false, true]);
+      expect((await form.locator('fieldset label').allInnerTexts()).map((t) => t.trim())).toEqual(s.zeiten);
+      await expect(form.locator('button[type="submit"]')).toHaveText(s.knopf);
+      expect((await form.locator('button[type="submit"] ~ p').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual([s.kosten, s.ds]);
+      expect(await form.evaluate((f) => [...f.querySelectorAll('a[target="_blank"]')].filter((e) => !e.closest('altcha-widget')).length)).toBe(0);
+      // Keine weiteren Felder
+      expect(await form.evaluate((f) => [...f.querySelectorAll('input:not([type=hidden]):not([name=website]), textarea, select')].filter((e) => !e.closest('altcha-widget')).length)).toBe(6);
+    });
+
+    test(`${s.pfad}: ohne Name oder gültige E-Mail kein Absenden`, async ({ page }) => {
+      let posts = 0;
+      await page.route('**/api/formular', (route) => { posts++; return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+      await page.goto(s.pfad);
+      const form = page.locator(`${s.anker} form`);
+      await altchaVerify(page);
+      await form.locator('input[name="email"]').fill('test@example.com');
+      await form.locator('button[type="submit"]').click();
+      await form.locator('input[name="name"]').fill('Test');
+      await form.locator('input[name="email"]').fill('keine-adresse');
+      await form.locator('button[type="submit"]').click();
+      await page.waitForTimeout(500);
+      expect(posts).toBe(0);
+      await expect(form).toBeVisible();
+    });
+
+    test(`${s.pfad}: Danke-Meldung, Rezept-Link, demo_termin genau einmal`, async ({ page }) => {
+      let body = '';
+      await page.route('**/api/formular', (route) => { body = route.request().postData() || ''; return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+      await page.goto(s.pfad);
+      const karte = page.locator(s.anker);
+      const form = karte.locator('form');
+      await form.locator('input[name="name"]').fill('Test');
+      await form.locator('input[name="email"]').fill('test@example.com');
+      await form.locator('fieldset label').nth(1).click();
+      await altchaVerify(page);
+      await form.locator('button[type="submit"]').click();
+      const danke = karte.locator('[role="status"]');
+      await expect(danke).toBeVisible();
+      await expect(form).toBeHidden();
+      await expect(danke).toHaveText(s.danke);
+      await expect(danke).toBeFocused();
+      expect(body).toContain(s.kennung);
+      expect(body).toContain('nachmittags');
+      const link = danke.locator('a');
+      await expect(link).toHaveText(s.dankeLink);
+      await expect(link).toHaveAttribute('href', s.rezept);
+      await expect(link).not.toHaveAttribute('target', /.*/);
+      await expect(page.locator(s.rezept)).toHaveCount(1);
+      const ev = await page.evaluate(() => (window.dataLayer || []).filter((e) => e && e.event === 'demo_termin'));
+      expect(ev).toEqual([{ event: 'demo_termin', form_name: s.kennung }]);
+      const lead = await page.evaluate(() => (window.dataLayer || []).filter((e) => e && e.event === 'generate_lead'));
+      expect(lead).toHaveLength(0);
+    });
+
+    test(`${s.pfad}: bei Verdacht Danke-Meldung, aber kein demo_termin`, async ({ page }) => {
+      await page.route('**/api/formular', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"verdacht":true}' }));
+      await page.goto(s.pfad);
+      const karte = page.locator(s.anker);
+      const form = karte.locator('form');
+      await form.locator('input[name="name"]').fill('Test');
+      await form.locator('input[name="email"]').fill('test@example.com');
+      await altchaVerify(page);
+      await form.locator('button[type="submit"]').click();
+      await expect(karte.locator('[role="status"]')).toBeVisible();
+      const ev = await page.evaluate(() => (window.dataLayer || []).filter((e) => e && e.event === 'demo_termin'));
+      expect(ev).toHaveLength(0);
+    });
+
+    test(`${s.pfad}: Rezept-Danke-Meldung führt auf die Terminkarte`, async ({ page }) => {
+      await page.goto(s.pfad);
+      const danke = page.locator('[data-rz-danke]');
+      await expect(danke).toHaveCount(1);
+      expect((await danke.evaluate((el) => el.textContent)).replace(/\s+/g, ' ').trim()).toBe(s.rzDanke);
+      const knopf = danke.locator('a');
+      await expect(knopf).toHaveAttribute('href', s.anker);
+      await expect(knopf).not.toHaveAttribute('target', /.*/);
+    });
+  }
+
+  test('/kontakt/: Terminkarte links neben „Sie brauchen Personal?“, am Handy zuerst', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/kontakt/');
+    const termin = await page.locator('#termin').boundingBox();
+    const personal = await page.locator('h2', { hasText: 'Sie brauchen Personal?' }).locator('xpath=..').boundingBox();
+    expect(Math.abs(termin.y - personal.y)).toBeLessThan(2);
+    expect(termin.x).toBeLessThan(personal.x);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/kontakt/');
+    const t2 = await page.locator('#termin').boundingBox();
+    const p2 = await page.locator('h2', { hasText: 'Sie brauchen Personal?' }).locator('xpath=..').boundingBox();
+    expect(t2.y).toBeLessThan(p2.y);
+    const breit = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(breit).toBeLessThanOrEqual(390);
+  });
+
+  test('Handy 390px: /en/contact/ ohne seitliches Scrollen, drei Zeit-Knöpfe nebeneinander', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/en/contact/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    const ys = await page.locator('#appointment fieldset label').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(ys).size).toBe(1);
+  });
+});
