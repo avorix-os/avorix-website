@@ -24,7 +24,7 @@ import Altcha from "./Altcha.astro";
           <input type="hidden" name="formular" value={kennung} />
           <input type="hidden" name="source" value={`artikel-${kennung}`} />
           {/* Spamabwehr: Honigtopf + Zeitstempel (Anweisung 45) */}
-          <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="text" name="honig_topf" data-1p-ignore="true" data-bwignore="true" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <input type="hidden" name="form_ts" value="" data-vd-ts />
 
           <div>
