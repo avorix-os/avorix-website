@@ -196,8 +196,12 @@ function hit(map, key) {
 // Speicher, nie gespeichert, nie in Mail/Log.
 function clientIp(req) {
   const xff = String(req.headers['x-forwarded-for'] || '');
-  if (xff) return xff.split(',')[0].trim();
-  return (req.socket && req.socket.remoteAddress) || '';
+  let ip = xff ? xff.split(',')[0].trim() : '';
+  if (!ip) ip = (req.socket && req.socket.remoteAddress) || '';
+  // IPv6-ge túnelte IPv4-Adressen normalisieren (::ffff:79.127.141.17 -> 79.127.141.17),
+  // damit die RATE_WHITELIST greift (Anweisung 93, Teil 3).
+  if (ip.startsWith('::ffff:') && ip.includes('.')) ip = ip.slice(7);
+  return ip;
 }
 
 // Zaehl-Log fuer Sperren und Verdacht: Datum, Uhrzeit, Kennung, Regel. KEINE
