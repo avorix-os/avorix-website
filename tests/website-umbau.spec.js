@@ -2365,7 +2365,7 @@ test.describe('A92: Terminanfrage ohne Calendly', () => {
       await expect(karte.locator('p').first().locator('strong')).toHaveText(s.fett);
       const form = karte.locator('form');
       await expect(form.locator('input[name="formular"]')).toHaveValue(s.kennung);
-      await expect(form.locator('input[name="website"]')).toHaveCount(1);
+      await expect(form.locator('input[name="honig_topf"]')).toHaveCount(1);
       await expect(form.locator('input[name="form_ts"]')).toHaveCount(1);
       await expect(form.locator('altcha-widget')).toHaveCount(1);
       const labels = await form.locator(':scope > div > label').allInnerTexts();
@@ -2384,7 +2384,7 @@ test.describe('A92: Terminanfrage ohne Calendly', () => {
       expect((await form.locator('button[type="submit"] ~ p').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual([s.kosten, s.ds]);
       expect(await form.evaluate((f) => [...f.querySelectorAll('a[target="_blank"]')].filter((e) => !e.closest('altcha-widget')).length)).toBe(0);
       // Keine weiteren Felder
-      expect(await form.evaluate((f) => [...f.querySelectorAll('input:not([type=hidden]):not([name=website]), textarea, select')].filter((e) => !e.closest('altcha-widget')).length)).toBe(6);
+      expect(await form.evaluate((f) => [...f.querySelectorAll('input:not([type=hidden]):not([name=honig_topf]), textarea, select')].filter((e) => !e.closest('altcha-widget')).length)).toBe(6);
     });
 
     test(`${s.pfad}: ohne Name oder gültige E-Mail kein Absenden`, async ({ page }) => {
