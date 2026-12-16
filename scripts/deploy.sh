@@ -42,7 +42,8 @@ fi
 cd "$REPO"
 
 # 1. Gibt es ueberhaupt etwas Neues?
-git fetch -q origin "$ZWEIG"
+# retry: github-Verbindung ist vom Server aus sporadisch instabil
+for _ in 1 2 3 4 5 6; do git fetch -q origin "$ZWEIG" && break || sleep 10; done
 ALT=$(git rev-parse HEAD)
 NEU=$(git rev-parse "origin/$ZWEIG")
 if [ "$ALT" = "$NEU" ]; then
