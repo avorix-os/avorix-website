@@ -1012,7 +1012,7 @@ async function handleForm(req, res) {
   // --- Ratenbegrenzung je IP (Teil 4: mehr als 10 in 60 Min -> harte Sperre) ---
   const ip = clientIp(req);
   const ipCount = CFG.rateWhitelist.includes(ip) ? 0 : hit(ipHits, ip);
-  if (ipCount > CFG.rateHart) { console.log('DEBUG-RATE ip=' + JSON.stringify(ip) + ' xff=' + JSON.stringify(req.headers['x-forwarded-for']) + ' remote=' + (req.socket && req.socket.remoteAddress)); logSpam(kennung, 'Rate >10/IP'); return respondBlock(req, res, 429, def); }
+  if (ipCount > CFG.rateHart) { logSpam(kennung, 'Rate >10/IP'); return respondBlock(req, res, 429, def); }
 
   // --- Stille Ablehnungen: Erfolg fuer den Absender, aber verdacht:true (damit
   //     Google Ads keinen Spam als Conversion zaehlt) und KEINE Mail (Teil 4) ---
