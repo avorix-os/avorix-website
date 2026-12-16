@@ -63,18 +63,44 @@ function versteckeFehler(form: HTMLFormElement) {
   if (el) el.hidden = true;
 }
 
+// Anweisung 93, Teil 5 Zeile 1: Ablaufzeitpunkt der ALTCHA-Loesung aus dem Payload
+// lesen (steht als ?expires=<unixsec> im Salt).
+function altchaAblaufMs(wert: string): number | null {
+  try {
+    const p = JSON.parse(atob(wert));
+    const m = /[?&]expires=(\d+)/.exec(String((p && p.salt) || ''));
+    return m ? parseInt(m[1], 10) * 1000 : null;
+  } catch (e) { return null; }
+}
+
+// Anweisung 93, Teil 5 Zeile 1: Widget zuruecksetzen und Loesungsfeld leeren,
+// damit eine Loesung nie zweimal geschickt wird (der Server lehnt das ab).
+function resetAltcha(form: HTMLFormElement): void {
+  const widget = form.querySelector<HTMLElement & { reset?: () => void }>('altcha-widget');
+  if (widget && typeof widget.reset === 'function') { try { widget.reset(); } catch (e) { /* ignore */ } }
+  const feld = form.querySelector<HTMLInputElement>('[name="altcha"]');
+  if (feld) feld.value = '';
+}
+
 // Auf eine gueltige ALTCHA-Loesung warten. Ist sie schon da, sofort weiter;
 // sonst Pruefung ausloesen und auf 'verified' warten. Eine abgelaufene Loesung
 // wird dabei neu geholt (ALTCHA laedt bei Ablauf neu).
 function ensureAltcha(form: HTMLFormElement): Promise<boolean> {
   const widget = form.querySelector<HTMLElement & { verify?: () => void; getState?: () => string }>('altcha-widget');
   if (!widget) return Promise.resolve(true); // kein Widget -> nichts zu pruefen
+  const w = widget;
   const feld = () => form.querySelector<HTMLInputElement>('[name="altcha"]');
   // Schneller Pfad: liegt schon eine Loesung im Feld, absenden. Die echte
   // Pruefung macht ohnehin der Server; der Client sorgt nur dafuer, dass eine
   // Loesung mitgeht (das Widget fuellt das Feld erst im Zustand 'verified').
   const vorhanden = feld();
-  if (vorhanden && vorhanden.value) return Promise.resolve(true);
+  if (vorhanden && vorhanden.value) {
+    // Anweisung 93, Teil 5 Zeile 1: Loesung laeuft in unter einer Minute ab
+    // (aelter als 9 Minuten) -> vor dem Absenden erneuern.
+    const ablauf = altchaAblaufMs(vorhanden.value);
+    if (ablauf !== null && ablauf - Date.now() < 60 * 1000) resetAltcha(form);
+    else return Promise.resolve(true);
+  }
   return new Promise<boolean>((resolve) => {
     let fertig = false;
     const onState = (ev: Event) => {
@@ -85,11 +111,11 @@ function ensureAltcha(form: HTMLFormElement): Promise<boolean> {
     function done(ok: boolean) {
       if (fertig) return;
       fertig = true;
-      widget.removeEventListener('statechange', onState);
+      w.removeEventListener('statechange', onState);
       resolve(ok);
     }
-    widget.addEventListener('statechange', onState);
-    try { if (typeof widget.verify === 'function') widget.verify(); } catch (e) { /* ignore */ }
+    w.addEventListener('statechange', onState);
+    try { if (typeof w.verify === 'function') w.verify(); } catch (e) { /* ignore */ }
     // Sicherheitsnetz: nach 20 s aufgeben (Loesung nehmen, falls doch da).
     setTimeout(() => { const f = feld(); done(!!(f && f.value)); }, 20000);
   });
@@ -120,6 +146,8 @@ export async function absenden(form: HTMLFormElement, opt: Opt = {}): Promise<{ 
     const verdacht = !!(daten && daten.verdacht === true);
     const error = daten && typeof daten.error === 'string' ? daten.error : undefined;
     if (!ok) {
+      // Anweisung 93, Teil 5 Zeile 1: nach einer Ablehnung ALTCHA zuruecksetzen.
+      resetAltcha(form);
       if (zeigen) zeigeFehler(form, opt);
       return { ok: false, verdacht, error };
     }

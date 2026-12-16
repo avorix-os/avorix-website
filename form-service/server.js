@@ -56,7 +56,8 @@ const CFG = {
     user2: process.env.SMTP2_USER || '',
     pass2: process.env.SMTP2_PASS || '',
   },
-  honeypotField: process.env.HONEYPOT_FIELD || 'website',
+  // Anweisung 93, Teil 5 Zeile 2: Honigtopf heisst nicht mehr "website" (Autofill).
+  honeypotField: process.env.HONEYPOT_FIELD || 'honig_topf',
   tsField: process.env.TS_FIELD || 'form_ts',
   minFillMs: parseInt(process.env.MIN_FILL_MS || '3000', 10),
   // Anweisung 63: ALTCHA-Signierschluessel (zufaellig, >= 32 Zeichen, nur in .env).
@@ -65,6 +66,9 @@ const CFG = {
   rateWindowMs: 60 * 60 * 1000,
   rateVerdacht: 3, // mehr als 3 je IP oder E-Mail in 60 Min -> Verdacht (V5)
   rateHart: 10,    // mehr als 10 je IP in 60 Min -> harte Sperre 429 (Teil 4)
+  // Anweisung 93, Teil 3: IPs auf dieser Liste zaehlen weder fuer V5 noch fuer die
+  // harte Sperre (Test-IP des Bueros waehrend der Prueffälle; leer = aus).
+  rateWhitelist: (process.env.RATE_WHITELIST || '').split(',').map((s) => s.trim()).filter(Boolean),
   // Link-/Inhaltsfilter: Freitext mit echtem Link -> still verwerfen (Bot glaubt
   // an Erfolg). Standard an. LINK_FILTER=false schaltet ihn aus.
   linkFilter: String(process.env.LINK_FILTER || 'true') !== 'false',
@@ -1003,7 +1007,7 @@ async function handleForm(req, res) {
 
   // --- Ratenbegrenzung je IP (Teil 4: mehr als 10 in 60 Min -> harte Sperre) ---
   const ip = clientIp(req);
-  const ipCount = hit(ipHits, ip);
+  const ipCount = CFG.rateWhitelist.includes(ip) ? 0 : hit(ipHits, ip);
   if (ipCount > CFG.rateHart) { logSpam(kennung, 'Rate >10/IP'); return respondBlock(req, res, 429, def); }
 
   // --- Stille Ablehnungen: Erfolg fuer den Absender, aber verdacht:true (damit
@@ -1015,7 +1019,10 @@ async function handleForm(req, res) {
   }
   // Zeitfalle (3.2 Punkt 6): nur pruefen, wenn ts gesetzt ist (Nicht-JS hat keinen).
   const ts = parseInt(fields[CFG.tsField], 10);
-  if (!Number.isNaN(ts) && Date.now() - ts < CFG.minFillMs) {
+  // Anweisung 93, Teil 5 Zeile 3: nur werfen, wenn die Differenz in [0, minFillMs)
+  // liegt. Eine Client-Uhr in der Zukunft (ts groesser jetzt) ist kein Bot-Beweis.
+  const tsDiff = Date.now() - ts;
+  if (!Number.isNaN(ts) && tsDiff >= 0 && tsDiff < CFG.minFillMs) {
     logSpam(kennung, 'Zeitfalle');
     return respondOk(req, res, def, true);
   }
@@ -1244,7 +1251,8 @@ const server = http.createServer((req, res) => {
   // Anweisung 63: signierte ALTCHA-Aufgabe ausgeben.
   if (req.method === 'GET' && u.pathname === '/api/altcha/challenge') {
     if (!CFG.altchaKey) return sendJson(res, 503, { error: 'altcha_not_configured' });
-    const ch = altcha.createChallenge(CFG.altchaKey);
+    // Anweisung 93, Teil 5 Zeile 4: maxNumber gesenkt, damit alte Handys unter 3 s bleiben.
+    const ch = altcha.createChallenge(CFG.altchaKey, { maxNumber: 250000 });
     const body = JSON.stringify(ch);
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
