@@ -201,6 +201,8 @@ const ogImageAlt = "Dampf über einem Edelstahltopf auf dem Gasherd einer Profik
           <input type="hidden" name="formular" value="personal" />
           <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <input type="hidden" name="form_ts" id="personal-ts" value="" />
+          {/* Anweisung 94, Teil 3: verstecktes Feld `seite`, fest im HTML */}
+          <input type="hidden" name="seite" value="/personal/koch-mieten/" />
 
           <div>
             <label for="pa-betrieb" class="anfrage-label">
@@ -270,6 +272,23 @@ const ogImageAlt = "Dampf über einem Edelstahltopf auf dem Gasherd einer Profik
               Was sollen wir wissen? <span class="anfrage-label-opt">(optional)</span>
             </label>
             <textarea id="pa-hinweis" name="hinweis" rows="4" class="anfrage-field anfrage-textarea"></textarea>
+          </div>
+
+          {/* Anweisung 94, Teil 2: letzte Frage vor dem Spamschutz, freiwillig. */}
+          <div>
+            <label for="pa-herkunft" class="anfrage-label">
+              Wie sind Sie auf Avorix aufmerksam geworden? <span class="anfrage-label-opt">(optional)</span>
+            </label>
+            <select id="pa-herkunft" name="herkunft" class="anfrage-field">
+              <option value="" selected>Bitte auswählen</option>
+              <option value="google-anzeige">Google-Anzeige</option>
+              <option value="google-suche">Google-Suche</option>
+              <option value="ki">KI-Assistent, z. B. ChatGPT</option>
+              <option value="empfehlung">Empfehlung</option>
+              <option value="social">LinkedIn, Instagram oder Facebook</option>
+              <option value="kunde">Wir sind schon Kunde bei Avorix</option>
+              <option value="anderes">Anderes</option>
+            </select>
           </div>
 
           <div id="personal-success" class="hidden anfrage-success-msg">

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import AnfrageAbschnitt from "../../components/AnfrageAbschnitt.astro";
 import Stempel from "../../components/Stempel.astro";
 
 const schema = [
@@ -46,7 +47,7 @@ const schema = [
         Der Küchenchef kündigt, das Bankett ist verkauft, die Messewoche steht vor der Tür? Wir leihen Ihnen unsere festangestellten Köche aus: für das Bankett, für die Messewoche, für den Übergang.
       </p>
       <div class="flex flex-wrap gap-4 mb-6">
-        <a href="/personal#anfrage" data-cta-location="personal-muenchen-hero" data-cta-event="cta_personal_click" class="btn btn-primary">Personal anfragen</a>
+        <a href="#anfrage" data-cta-location="personal-muenchen-hero" data-cta-event="cta_personal_click" class="btn btn-primary">Personal anfragen</a>
       </div>
       <div class="hero-badges mb-6">
         <span class="check-badge"><span class="check-badge-mark">&#10003;</span> Behördliche Arbeitnehmerüberlassungserlaubnis (Agentur für Arbeit)</span>
@@ -98,6 +99,9 @@ const schema = [
     </div>
   </section>
 
+  {/* Anweisung 94, Teil 1: Anfrage-Abschnitt zwischen „So läuft ein Einsatz“ und „Fest angestellt“ */}
+  <AnfrageAbschnitt seite="/personal/muenchen/" telefonCta="personal-muenchen-anfrage" />
+
   {/* Fest angestellt statt auf Rechnung (wortgleich, dunkler Block) */}
  <section class="reveal section-gap section-dunkel">
     <div class="content-width text-spalte">
@@ -135,7 +139,7 @@ const schema = [
         <Stempel groesse="gross" />
       </div>
       <p class="mb-6 max-w-[var(--spalte-text)]" style="margin-inline:auto;color: var(--druck)">Wenn die Küche Verstärkung braucht, ist der Vertrag das Letzte, worüber Sie sich Sorgen machen sollten.</p>
-      <a href="/personal" data-cta-location="personal-muenchen-ende" class="btn btn-primary">Personal anfragen</a>
+      <a href="#anfrage" data-cta-location="personal-muenchen-ende" class="btn btn-primary">Personal anfragen</a>
     </div>
   </section>
 </BaseLayout>
