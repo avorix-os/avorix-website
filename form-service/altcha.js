@@ -62,7 +62,11 @@ function verifySolution(payloadB64, hmacKey) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     return { ok: false, reason: 'signature' };
   }
-  return { ok: true, signature: sig, expires };
+  // Anweisung 93, Nachtrag 1 (93-N2): Rechenzeit des Clients (ms) steht im
+  // Payload-Feld `took` (setzt das Widget). Wird nur im Log des Dienstes
+  // gefuehrt, nie in Mail oder Ablage.
+  const took = typeof p.took === 'number' && isFinite(p.took) ? p.took : null;
+  return { ok: true, signature: sig, expires, took };
 }
 
 module.exports = { createChallenge, verifySolution };

@@ -82,6 +82,124 @@ function resetAltcha(form: HTMLFormElement): void {
   if (feld) feld.value = '';
 }
 
+// ---------------------------------------------------------------------------
+// Anweisung 93, Nachtrag 1 (93-N1): Der ERSTE Klick auf Senden muss immer
+// senden, auch wenn die ALTCHA-Loesung abgelaufen ist. Hintergrund: Bei Ablauf
+// geht das Widget auf 'expired' und nimmt den Haken aus seinem (required-)
+// Kaestchen; der Browser bricht dann vor dem submit-Event ab, an dem die
+// Absende-Logik haengt. Deshalb:
+//   1. bei statechange 'expired' sofort eine neue Loesung holen (verify()),
+//   2. beim Zurueckkommen auf die Seite (visibilitychange/pageshow) erneuern,
+//      wenn der Zustand nicht 'verified' ist oder die Loesung in < 60 s ablaeuft,
+//   3. beim Klick auf den Senden-Knopf VOR der Browser-Pruefung: rechtzeitig
+//      erneuern und danach selbst absenden (requestSubmit()).
+// Gilt fuer alle Formulare (gemeinsamer Code), keine Text-/Design-Aenderung.
+// ---------------------------------------------------------------------------
+type AltchaWidget = HTMLElement & {
+  verify?: () => void;
+  reset?: () => void;
+  getState?: () => string;
+};
+
+function altchaWidget(form: HTMLFormElement): AltchaWidget | null {
+  return form.querySelector<AltchaWidget>('altcha-widget');
+}
+
+// true, wenn eine neue Loesung gebraucht wird: Zustand nicht 'verified' oder
+// Loesung laeuft in unter 60 s ab (bzw. gar keine Loesung im Feld).
+function altchaErneuernNoetig(form: HTMLFormElement): boolean {
+  const w = altchaWidget(form);
+  if (!w) return false;
+  let state = '';
+  try { state = typeof w.getState === 'function' ? (w.getState() || '') : ''; } catch (e) { state = ''; }
+  if (state && state !== 'verified') return true;
+  const feld = form.querySelector<HTMLInputElement>('[name="altcha"]');
+  if (!feld || !feld.value) return state !== 'verified';
+  const ablauf = altchaAblaufMs(feld.value);
+  if (ablauf !== null && ablauf - Date.now() < 60 * 1000) return true;
+  return false;
+}
+
+// Neue Loesung holen und auf 'verified' warten (abbrechen bei 'error').
+function altchaNeuHolen(form: HTMLFormElement): Promise<boolean> {
+  const w = altchaWidget(form);
+  if (!w) return Promise.resolve(true);
+  return new Promise<boolean>((resolve) => {
+    let fertig = false;
+    const done = (ok: boolean) => {
+      if (fertig) return;
+      fertig = true;
+      w.removeEventListener('statechange', onState);
+      resolve(ok);
+    };
+    const onState = (ev: Event) => {
+      const s = (ev as CustomEvent).detail && (ev as CustomEvent).detail.state;
+      if (s === 'verified') done(true);
+      else if (s === 'error') done(false);
+    };
+    w.addEventListener('statechange', onState);
+    try { if (typeof w.verify === 'function') w.verify(); } catch (e) { done(false); }
+    // Sicherheitsnetz: nach 25 s aufgeben (Fehlerseite ueber absenden()).
+    setTimeout(() => {
+      const feld = form.querySelector<HTMLInputElement>('[name="altcha"]');
+      done(!!(feld && feld.value));
+    }, 25000);
+  });
+}
+
+// Einmalig je Formular einhaengen (ruf aus dem gemeinsamen Altcha-Baustein).
+export function altchaAbsichern(form: HTMLFormElement): void {
+  if (!form || form.getAttribute('data-altcha-abgesichert')) return;
+  form.setAttribute('data-altcha-abgesichert', '1');
+  const w = altchaWidget(form);
+  if (!w) return;
+
+  const erneuern = () => {
+    try { if (typeof w.verify === 'function') w.verify(); } catch (e) { /* ignore */ }
+  };
+
+  // 1) Bei Ablauf sofort neu holen.
+  w.addEventListener('statechange', (ev: Event) => {
+    const s = (ev as CustomEvent).detail && (ev as CustomEvent).detail.state;
+    if (s === 'expired') erneuern();
+  });
+
+  // 2) Zurueck auf die Seite: Zustand/Frist pruefen, ggf. erneuern.
+  const pruefen = () => { if (altchaErneuernNoetig(form)) erneuern(); };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pruefen();
+  });
+  window.addEventListener('pageshow', () => pruefen());
+
+  // 3) Klick auf Senden vor der Browser-Validierung abfangen: falls erneuert
+  //    werden muss, Klick canceln, neu holen und danach selbst absenden.
+  let laeuft = false;
+  form.addEventListener('click', (ev: MouseEvent) => {
+    const ziel = ev.target as HTMLElement | null;
+    const knopf = ziel && ziel.closest ? ziel.closest('[type="submit"]') : null;
+    if (!knopf || !form.contains(knopf)) return;
+    if (!altchaErneuernNoetig(form)) return; // alles gut -> normaler Submit
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (laeuft) return;
+    laeuft = true;
+    altchaNeuHolen(form).then((ok) => {
+      laeuft = false;
+      if (!ok) {
+        // Erneuern fehlgeschlagen: Kaestchen-Sperre neutralisieren, damit der
+        // Submit durchlaeuft und absenden() die normale Fehlermeldung zeigt.
+        const cb = w.querySelector<HTMLInputElement>('input[type="checkbox"]');
+        if (cb) { cb.required = false; cb.setCustomValidity(''); }
+      }
+      try {
+        form.requestSubmit(knopf as HTMLButtonElement);
+      } catch (e) {
+        try { form.requestSubmit(); } catch (e2) { /* ignore */ }
+      }
+    });
+  }, true);
+}
+
 // Auf eine gueltige ALTCHA-Loesung warten. Ist sie schon da, sofort weiter;
 // sonst Pruefung ausloesen und auf 'verified' warten. Eine abgelaufene Loesung
 // wird dabei neu geholt (ALTCHA laedt bei Ablauf neu).

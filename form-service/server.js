@@ -62,6 +62,14 @@ const CFG = {
   minFillMs: parseInt(process.env.MIN_FILL_MS || '3000', 10),
   // Anweisung 63: ALTCHA-Signierschluessel (zufaellig, >= 32 Zeichen, nur in .env).
   altchaKey: process.env.ALTCHA_HMAC_KEY || '',
+  // Anweisung 93, Nachtrag 1 (93-N1-Schnelltest / 93-N2): Laufzeit und
+  // Schwierigkeit der Aufgabe als Umgebungsvariable (nur DEV/Test; prod = 600 s
+  // bzw. 250000). Nachtrag 1, 93-N2: bei took > 3000 ms maxNumber weiter senken.
+  altchaExpiresSec: parseInt(process.env.ALTCHA_EXPIRES_SEC || '600', 10),
+  altchaMaxNumber: parseInt(process.env.ALTCHA_MAX_NUMBER || '250000', 10),
+  // Anweisung 93, Nachtrag 1 (93-N4): Still verworfene Anfragen werden 30 Tage
+  // aufbewahrt (eigener Ordner `verworfene` unter DATA_DIR).
+  retentionDaysVerworfen: parseInt(process.env.RETENTION_DAYS_VERWORFEN || '30', 10),
   // Ratenfenster (Teil 4 / V5 / Datenschutz: hoechstens 60 Min im Speicher).
   rateWindowMs: 60 * 60 * 1000,
   rateVerdacht: 3, // mehr als 3 je IP oder E-Mail in 60 Min -> Verdacht (V5)
@@ -911,6 +919,39 @@ function storeRequest(kennung, fields, files, verdacht) {
 }
 
 // ---------------------------------------------------------------------------
+// Anweisung 93, Nachtrag 1 (93-N4): Still verworfene Anfragen (Honigtopf,
+// Zeitfalle, nur Links) werden als Datei in einem EIGENEN Ordner abgelegt —
+// mit Regel und Zeitpunkt —, damit sich nachtraeglich pruefen laesst, ob eine
+// echte Anfrage darunter war. Loeschung nach 30 Tagen (cleanup()).
+// Keine Mail an info@, keine Eingangsbestaetigung, die Antwort an den Browser
+// bleibt, wie sie ist. Der Waechter meldet je Fall eine Telegram-Zeile.
+// ---------------------------------------------------------------------------
+function storeVerworfen(kennung, regel, fields, files) {
+  try {
+    const dir = path.join(CFG.dataDir, 'verworfene');
+    fs.mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const rand = crypto.randomBytes(4).toString('hex');
+    const base = `${stamp}-${rand}`;
+    const record = {
+      kennung,
+      regel,
+      received: new Date().toISOString(),
+      fields: { ...fields },
+      attachments: (files || []).map((f) => ({ filename: f.filename, size: f.size })),
+    };
+    fs.writeFileSync(path.join(dir, base + '.json'), JSON.stringify(record, null, 2));
+    for (let i = 0; i < (files || []).length; i++) {
+      fs.writeFileSync(path.join(dir, `${base}-anhang-${i + 1}-${files[i].filename}`), files[i].buffer);
+    }
+    return base;
+  } catch (e) {
+    errlog('verworfene store', e.message);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Body parsen (busboy: multipart/form-data UND urlencoded)
 // ---------------------------------------------------------------------------
 function parseBody(req, allowFiles) {
@@ -1013,6 +1054,9 @@ async function handleForm(req, res) {
     // Jede Loesung gilt nur einmal (Teil 1).
     if (usedSolutions.has(v.signature)) { logSpam(kennung, 'ALTCHA benutzt'); return respondBlock(req, res, 400, def); }
     usedSolutions.set(v.signature, v.expires ? v.expires * 1000 : Date.now() + CFG.rateWindowMs);
+    // Anweisung 93, Nachtrag 1 (93-N2): Rechenzeit des Clients je Anfrage ins
+    // Log des Dienstes (nie in Mail/Ablage). Ab > 3000 ms maxNumber weiter senken.
+    if (v.took !== null && v.took !== undefined) log('took', kennung, v.took);
   }
 
   // --- Ratenbegrenzung je IP (Teil 4: mehr als 10 in 60 Min -> harte Sperre) ---
@@ -1022,8 +1066,9 @@ async function handleForm(req, res) {
 
   // --- Stille Ablehnungen: Erfolg fuer den Absender, aber verdacht:true (damit
   //     Google Ads keinen Spam als Conversion zaehlt) und KEINE Mail (Teil 4) ---
-  // Honigtopf (3.2 Punkt 5)
+  // Honigtopf (3.2 Punkt 5). Nachtrag 1 (93-N4): Anfrage als Datei ablegen.
   if (fields[CFG.honeypotField]) {
+    storeVerworfen(kennung, 'Honigtopf', fields, files);
     logSpam(kennung, 'Honigtopf');
     return respondOk(req, res, def, true);
   }
@@ -1033,6 +1078,8 @@ async function handleForm(req, res) {
   // liegt. Eine Client-Uhr in der Zukunft (ts groesser jetzt) ist kein Bot-Beweis.
   const tsDiff = Date.now() - ts;
   if (!Number.isNaN(ts) && tsDiff >= 0 && tsDiff < CFG.minFillMs) {
+    // Nachtrag 1 (93-N4): Anfrage als Datei ablegen.
+    storeVerworfen(kennung, 'Zeitfalle', fields, files);
     logSpam(kennung, 'Zeitfalle');
     return respondOk(req, res, def, true);
   }
@@ -1160,6 +1207,8 @@ async function handleForm(req, res) {
   // "Nur Links" in allen Freitextfeldern -> stille Ablehnung (keine Mail),
   // Erfolgsmeldung fuer den Absender, verdacht:true.
   if (spamfilter.nurLinks(def, fields)) {
+    // Nachtrag 1 (93-N4): Anfrage als Datei ablegen.
+    storeVerworfen(kennung, 'nur Links', fields, files);
     logSpam(kennung, 'nur Links');
     return respondOk(req, res, def, true);
   }
@@ -1234,7 +1283,10 @@ function cleanup() {
     for (const kennung of fs.readdirSync(CFG.dataDir)) {
       const dir = path.join(CFG.dataDir, kennung);
       if (!fs.statSync(dir).isDirectory()) continue;
-      const days = kennung === 'bewerbung' ? CFG.retentionDaysBewerbung : CFG.retentionDays;
+      // Anweisung 93, Nachtrag 1 (93-N4): verworfene Anfragen nur 30 Tage.
+      const days = kennung === 'bewerbung' ? CFG.retentionDaysBewerbung
+        : kennung === 'verworfene' ? CFG.retentionDaysVerworfen
+        : CFG.retentionDays;
       const maxAge = days * 24 * 60 * 60 * 1000;
       for (const name of fs.readdirSync(dir)) {
         const p = path.join(dir, name);
@@ -1272,7 +1324,11 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && u.pathname === '/api/altcha/challenge') {
     if (!CFG.altchaKey) return sendJson(res, 503, { error: 'altcha_not_configured' });
     // Anweisung 93, Teil 5 Zeile 4: maxNumber gesenkt, damit alte Handys unter 3 s bleiben.
-    const ch = altcha.createChallenge(CFG.altchaKey, { maxNumber: 250000 });
+    // Nachtrag 1: expiresSec/maxNumber ueber .env steuerbar (Schnelltest 93-N1, 93-N2).
+    const ch = altcha.createChallenge(CFG.altchaKey, {
+      maxNumber: CFG.altchaMaxNumber,
+      expiresSec: CFG.altchaExpiresSec,
+    });
     const body = JSON.stringify(ch);
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
