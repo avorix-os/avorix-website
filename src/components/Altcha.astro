@@ -43,6 +43,7 @@ const { sprache = 'de' } = Astro.props;
 
 <script>
   import 'altcha';
+  import { altchaAbsichern } from '../scripts/formular';
 
   const TEXTE = {
     de: { laeuft: 'Wird geprüft …', fertig: 'Geprüft', fehler: 'Prüfung fehlgeschlagen. Bitte noch einmal senden.' },
@@ -57,6 +58,10 @@ const { sprache = 'de' } = Astro.props;
       const status = feld.querySelector('[data-altcha-status]');
       if (!widget || !status) return;
       feld.setAttribute('data-altcha-bound', '1');
+      // Anweisung 93, Nachtrag 1 (93-N1): erster Klick nach Ablauf sendet.
+      // Einhaengen in den gemeinsamen Code, gilt damit fuer alle Formulare.
+      const form = feld.closest('form');
+      if (form) altchaAbsichern(form as HTMLFormElement);
       const lang = feld.getAttribute('data-altcha-lang') || 'de';
       const t = TEXTE[lang] || TEXTE.de;
       widget.addEventListener('statechange', (ev) => {
