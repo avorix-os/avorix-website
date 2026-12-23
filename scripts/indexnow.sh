@@ -17,10 +17,10 @@ KEY="$(sed -n 's/^INDEXNOW_KEY=//p' scripts/indexnow-key.txt 2>/dev/null)"
 [ -n "$KEY" ] || { echo "[$(date '+%Y-%m-%d %H:%M:%S')] IndexNow: kein Schluessel (scripts/indexnow-key.txt fehlt) - uebersprungen." >> "$LOG"; exit 0; }
 
 SITEMAP=/tmp/indexnow-sitemap.xml
-if [ -f dist/sitemap-0.xml ]; then
-  cp dist/sitemap-0.xml "$SITEMAP"
-else
-  docker exec avorix-website cat /usr/share/nginx/html/sitemap-0.xml > "$SITEMAP" 2>/dev/null || true
+# immer die Sitemap des LIVE-Containers nehmen; repo-dist kann veraltet sein (anderes Projekt)
+docker exec avorix-website cat /usr/share/nginx/html/sitemap-0.xml > "$SITEMAP" 2>/dev/null || true
+if [ ! -s "$SITEMAP" ] || ! grep -q "avorix.de" "$SITEMAP"; then
+  [ -f dist/sitemap-0.xml ] && grep -q "avorix.de" dist/sitemap-0.xml && cp dist/sitemap-0.xml "$SITEMAP"
 fi
 if [ ! -s "$SITEMAP" ]; then
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] IndexNow: keine Sitemap gefunden - uebersprungen." >> "$LOG"
