@@ -56,6 +56,13 @@ const CFG = {
     user2: process.env.SMTP2_USER || '',
     pass2: process.env.SMTP2_PASS || '',
   },
+  // Anweisung 93, Nachtrag 1 (93-N3.1): DKIM-Signierschluessel fuer ausgehende
+  // Mails (siehe dkimOpt() beim SMTP). Leer = keine Signatur (nur DEV).
+  dkim: {
+    domainName: process.env.DKIM_DOMAIN || '',
+    keySelector: process.env.DKIM_SELECTOR || '',
+    privateKey: (process.env.DKIM_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+  },
   // Anweisung 93, Teil 5 Zeile 2: Honigtopf heisst nicht mehr "website" (Autofill).
   honeypotField: process.env.HONEYPOT_FIELD || 'honig_topf',
   tsField: process.env.TS_FIELD || 'form_ts',
@@ -364,6 +371,19 @@ function magicOk(buf) {
 // ---------------------------------------------------------------------------
 // SMTP
 // ---------------------------------------------------------------------------
+// Anweisung 93, Nachtrag 1 (93-N3.1): eigene DKIM-Signatur (d=avorix.de) fuer
+// ausgehende Mails, damit Empfaenger dkim=pass header.d=avorix.de sehen, auch
+// wenn der Google-Relay (smtp.gmail.com) selbst nicht signiert. Schluessel
+// liegt nur im .env auf dem Server (nie im Repo):
+//   DKIM_DOMAIN=avorix.de  DKIM_SELECTOR=formular1
+//   DKIM_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+// (Zeilenumbrueche als \n geschrieben; wird unten zurueckgewandelt.)
+function dkimOpt() {
+  const k = CFG.dkim;
+  if (!k.domainName || !k.privateKey) return {};
+  return { dkim: { domainName: k.domainName, keySelector: k.keySelector, privateKey: k.privateKey } };
+}
+
 let transporter = null;
 function getTransport() {
   if (transporter) return transporter;
@@ -372,6 +392,7 @@ function getTransport() {
     port: CFG.mail.port,
     secure: CFG.mail.secure, // true bei 465, sonst STARTTLS auf 587
     auth: CFG.mail.user ? { user: CFG.mail.user, pass: CFG.mail.pass } : undefined,
+    ...dkimOpt(),
   });
   return transporter;
 }
@@ -387,6 +408,7 @@ function getTransport2() {
     port: CFG.mail.port,
     secure: CFG.mail.secure,
     auth: { user: CFG.mail.user2, pass: CFG.mail.pass2 },
+    ...dkimOpt(),
   });
   return transporter2;
 }
