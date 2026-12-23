@@ -221,7 +221,7 @@ const { seite, telefonCta } = Astro.props;
   resize: none;
 }
 /* Anweisung 77: Feld „Fuer wie lange?" — drei Knoepfe gestapelt, linksbuendig. */
-.anfrage-fieldset { border: 0; padding: 0; margin: 0; }
+.anfrage-fieldset { border: 0; padding: 0; margin: 0 0 24px; }
 .anfrage-fieldset legend { padding: 0; }
 .anfrage-dauer { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .anfrage-dauer-opt { position: relative; display: block; cursor: pointer; }
@@ -239,7 +239,7 @@ const { seite, telefonCta } = Astro.props;
 /* Anweisung 77: Absatz „Was nach Ihrer Anfrage passiert" unter dem Formular. */
 .anfrage-ablauf { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--linie); font-size: 15px; line-height: 1.6; color: var(--druck); }
 .anfrage-ablauf-titel { font-weight: 700; color: var(--druck); margin-bottom: 6px; }
-.anfrage-field:invalid:not(:placeholder-shown) {
+.anfrage-field:user-invalid {
   border-color: var(--fehler);
 }
 .anfrage-submit {
