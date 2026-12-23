@@ -96,13 +96,34 @@ function resetAltcha(form: HTMLFormElement): void {
 // Gilt fuer alle Formulare (gemeinsamer Code), keine Text-/Design-Aenderung.
 // ---------------------------------------------------------------------------
 type AltchaWidget = HTMLElement & {
-  verify?: () => void;
+  verify?: () => unknown;
   reset?: () => void;
   getState?: () => string;
 };
 
 function altchaWidget(form: HTMLFormElement): AltchaWidget | null {
   return form.querySelector<AltchaWidget>('altcha-widget');
+}
+
+// Anweisung 94, Nachtrag 1 (94-N6): Je Formular laeuft hoechstens eine Pruefung.
+// Weitere Ausloeser (pageshow, visibilitychange, 'expired', Klick auf Senden)
+// warten auf die laufende, statt eine zweite verify() zu starten, die die erste
+// abbrechen und als 'error' melden wuerde. Rueckgabe: die laufende Promise oder
+// null, wenn kein verify() verfuegbar ist.
+function einePruefung(w: AltchaWidget): Promise<unknown> | null {
+  let state = '';
+  try { state = typeof w.getState === 'function' ? (w.getState() || '') : ''; } catch (e) { state = ''; }
+  const wAny = w as AltchaWidget & { __laufend?: Promise<unknown> };
+  if (!wAny.__laufend && state !== 'verifying') {
+    let p: Promise<unknown>;
+    try {
+      p = Promise.resolve(typeof w.verify === "function" ? (w.verify() as unknown) : undefined);
+    } catch (e) {
+      return null;
+    }
+    wAny.__laufend = p.catch(() => null).finally(() => { wAny.__laufend = undefined; });
+  }
+  return wAny.__laufend || null;
 }
 
 // true, wenn eine neue Loesung gebraucht wird: Zustand nicht 'verified' oder
@@ -138,7 +159,8 @@ function altchaNeuHolen(form: HTMLFormElement): Promise<boolean> {
       else if (s === 'error') done(false);
     };
     w.addEventListener('statechange', onState);
-    try { if (typeof w.verify === 'function') w.verify(); } catch (e) { done(false); }
+    // 94-N6: nie zwei Pruefungen gleichzeitig – laufende wird abgewartet.
+    if (!einePruefung(w)) done(false);
     // Sicherheitsnetz: nach 25 s aufgeben (Fehlerseite ueber absenden()).
     setTimeout(() => {
       const feld = form.querySelector<HTMLInputElement>('[name="altcha"]');
@@ -155,7 +177,8 @@ export function altchaAbsichern(form: HTMLFormElement): void {
   if (!w) return;
 
   const erneuern = () => {
-    try { if (typeof w.verify === 'function') w.verify(); } catch (e) { /* ignore */ }
+    // 94-N6: guarded – wartet auf eine laufende Pruefung statt abzubrechen.
+    einePruefung(w);
   };
 
   // 1) Bei Ablauf sofort neu holen.
@@ -233,7 +256,8 @@ function ensureAltcha(form: HTMLFormElement): Promise<boolean> {
       resolve(ok);
     }
     w.addEventListener('statechange', onState);
-    try { if (typeof w.verify === 'function') w.verify(); } catch (e) { /* ignore */ }
+    // 94-N6: guarded – wartet auf eine laufende Pruefung statt abzubrechen.
+    if (!einePruefung(w)) done(false);
     // Sicherheitsnetz: nach 20 s aufgeben (Loesung nehmen, falls doch da).
     setTimeout(() => { const f = feld(); done(!!(f && f.value)); }, 20000);
   });
