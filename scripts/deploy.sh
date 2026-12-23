@@ -118,3 +118,6 @@ log "Schalte live ..."
 docker compose up -d --quiet-pull
 chown -R 1000:1000 "$REPO/.git" 2>/dev/null || true
 log "Deploy erfolgreich. Laufender Commit: ${NEU:0:7}"
+# Anweisung 95, Teil 6: IndexNow — geaenderte Seiten an Bing melden (darf nie fehlschlagen)
+bash "$REPO/scripts/indexnow.sh" "$ALT" "$NEU" 2>/dev/null || true
+

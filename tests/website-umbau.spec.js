@@ -358,7 +358,7 @@ test.describe('T7b: Die vier englischen Seiten tragen die Meta aus Anweisung 20'
       beschreibung: 'Three modules that interlock: the Avorix Cook App, training at the stove, and permanently employed chefs. For kitchens that hold their standard.',
     },
     '/en/pilot-program': {
-      titel: 'Avorix Pilot Program 2026: 3 Places | Avorix',
+      titel: 'Avorix Pilot Program: 3 Places | Avorix',
       beschreibung: 'Three hotel kitchens, around half the regular price, a direct line to the founder. Your name stays confidential, guaranteed in writing.',
     },
   };
@@ -882,8 +882,8 @@ test.describe('T12e: Korrektur 3 — lange Woerter sprengen die Seite nicht', ()
  * Abnahmepunkte 8, 10, 15 und 22.
  */
 test.describe('T13: Korrektur 14 — Personal steht an zwei Stellen', () => {
-  const SOLL_DE = ['Wie alles zusammenspielt', 'Geführtes Arbeiten: die App', 'Die Schulung', 'Das Personal', 'Pilotprogramm 2026'];
-  const SOLL_EN = ['How It All Works Together', 'Guided Work: The Cook App', 'The Training', 'The Staff', 'Pilot Program 2026'];
+  const SOLL_DE = ['Wie alles zusammenspielt', 'Geführtes Arbeiten: die App', 'Die Schulung', 'Das Personal', 'Pilotprogramm'];
+  const SOLL_EN = ['How It All Works Together', 'Guided Work: The Cook App', 'The Training', 'The Staff', 'Pilot Program'];
 
   for (const [pagePath, soll] of [['/', SOLL_DE], ['/en', SOLL_EN]]) {
     for (const breite of [375, 1280]) {
@@ -906,10 +906,10 @@ test.describe('T13: Korrektur 14 — Personal steht an zwei Stellen', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
     const oben = await page.$$eval('.nav-desktop .nav-link', (els) =>
-      els.filter((el) => el.getAttribute('href') === '/personal').length
+      els.filter((el) => el.getAttribute('href') === '/personal/').length
     );
     const spalte = await page.$$eval('.nav-dropdown-item', (els) =>
-      els.filter((el) => el.getAttribute('href') === '/personal').length
+      els.filter((el) => el.getAttribute('href') === '/personal/').length
     );
     expect(oben).toBe(1);
     expect(spalte).toBe(1);
@@ -1031,7 +1031,7 @@ test.describe('T14: Anweisung 29 — die Durchsicht', () => {
     expect(antwort.status()).toBe(200);
     const text = await antwort.text();
     expect(text).toContain('## English pages');
-    for (const pfad of ['/en/staff', '/en/cook-app', '/en/training', '/en/system', '/en/pilot-program', '/en/about', '/en/contact']) {
+    for (const pfad of ['/en/staff/', '/en/cook-app/', '/en/training/', '/en/system/', '/en/pilot-program/', '/en/about/', '/en/contact/']) {
       expect(text, pfad).toContain('https://avorix.de' + pfad + ')');
     }
     expect(text).toContain('An English section covers the same offering');
@@ -2013,7 +2013,7 @@ test.describe('A86: Zielseite Koch mieten', () => {
     await expect(page.locator('main video')).toHaveCount(0);
     // Inhalt: nur vier Links (Jobs, Frage 3, Frage 4, Telefon) ausser #anfrage/Datenschutz
     const links = await page.$$eval('main a[href]', (els) => [...new Set(els.map((a) => a.getAttribute('href')))]
-      .filter((h) => !h.startsWith('#') && h !== '/datenschutz' && !h.startsWith('https://altcha.org')));
+      .filter((h) => !h.startsWith('#') && h !== '/datenschutz/' && !h.startsWith('https://altcha.org')));
     expect(links.sort()).toEqual(['/jobs/', '/wissen/mietkoch-kosten/', '/wissen/mietkoch-scheinselbstaendigkeit/', 'tel:+4975413973915'].sort());
   });
 
@@ -2145,7 +2145,7 @@ test.describe('A87: Koch mieten Feinschliff', () => {
     expect(await ziele()).toEqual(['#anfrage', '#anfrage']);
     for (const pfad of ['/', '/personal/', '/personal/bodensee/']) {
       await page.goto(pfad);
-      expect(await ziele()).toEqual(['/personal#anfrage', '/personal#anfrage']);
+      expect(await ziele()).toEqual(['/personal/#anfrage', '/personal/#anfrage']);
     }
   });
 

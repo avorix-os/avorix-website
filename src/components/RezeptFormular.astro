@@ -8,7 +8,7 @@ import Altcha from "./Altcha.astro";
 interface Props { lang?: "de" | "en"; }
 const { lang = "de" } = Astro.props as Props;
 const kennung = lang === "en" ? "en-rezept" : "rezept";
-const DS = lang === "en" ? "/en/privacy" : "/datenschutz";
+const DS = lang === "en" ? "/en/privacy/" : "/datenschutz/";
 
 const T = {
   de: {

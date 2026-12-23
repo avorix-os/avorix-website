@@ -28,7 +28,7 @@ const footerSpaltenDe = [
       { label: "Die Koch-App", href: "/koch-app/" },
       { label: "Schulung", href: "/schulung/" },
       { label: "F&B-Beratung", href: "/fb-beratung/" },
-      { label: "Pilotprogramm 2026", href: "/pilotprogramm/" },
+      { label: "Pilotprogramm", href: "/pilotprogramm/" },
     ],
   },
   {
@@ -68,7 +68,7 @@ const footerSpaltenEn = [
       { label: "How It All Works Together", href: "/en/system/" },
       { label: "The Cook App", href: "/en/cook-app/" },
       { label: "The Training", href: "/en/training/" },
-      { label: "Pilot Program 2026", href: "/en/pilot-program/" },
+      { label: "Pilot Program", href: "/en/pilot-program/" },
     ],
   },
   {
@@ -283,7 +283,7 @@ const footerSpalten = lang === "de" ? footerSpaltenDe : footerSpaltenEn;
   </div>
 
   <div class="footer-schluss">
-    <a href={lang === "de" ? "/" : "/en"} class="footer-logo" aria-label="Avorix – Startseite">
+    <a href={lang === "de" ? "/" : "/en/"} class="footer-logo" aria-label="Avorix – Startseite">
       <img src="/logo.png" alt="Avorix" width="1743" height="445" />
     </a>
 
@@ -291,9 +291,9 @@ const footerSpalten = lang === "de" ? footerSpaltenDe : footerSpaltenEn;
       <div class="footer-right">
         <span class="footer-text">Avorix GmbH, Friedrichshafen</span>
         <span class="footer-sep">·</span>
-        <a href="/impressum" class="footer-link">Impressum</a>
+        <a href="/impressum/" class="footer-link">Impressum</a>
         <span class="footer-sep">·</span>
-        <a href="/datenschutz" class="footer-link">Datenschutz</a>
+        <a href="/datenschutz/" class="footer-link">Datenschutz</a>
         <span class="footer-sep">·</span>
         <button type="button" id="footer-cookie-settings" class="footer-cookie-btn">Cookie-Einstellungen</button>
       </div>
@@ -301,9 +301,9 @@ const footerSpalten = lang === "de" ? footerSpaltenDe : footerSpaltenEn;
       <div class="footer-right">
         <span class="footer-text">Avorix GmbH, Friedrichshafen</span>
         <span class="footer-sep">·</span>
-        <a href="/en/legal-notice" class="footer-link">{t("footer.imprint")}</a>
+        <a href="/en/legal-notice/" class="footer-link">{t("footer.imprint")}</a>
         <span class="footer-sep">·</span>
-        <a href="/en/privacy" class="footer-link">{t("footer.privacy")}</a>
+        <a href="/en/privacy/" class="footer-link">{t("footer.privacy")}</a>
         <span class="footer-sep">·</span>
         <button type="button" id="footer-cookie-settings" class="footer-cookie-btn">Cookie settings</button>
       </div>

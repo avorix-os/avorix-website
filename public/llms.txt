@@ -5,57 +5,57 @@
 ## Seiten
 
 - [Startseite](https://avorix.de/): Überblick über das Avorix-System
-- [Personal](https://avorix.de/personal): Festangestellte Köche, rechtssicher verliehen (Arbeitnehmerüberlassung)
-- [Mietkoch am Bodensee](https://avorix.de/personal/bodensee): Festangestellte Köche mieten am Bodensee, mit Sitz in Friedrichshafen, in der Regel innerhalb von 24 bis 72 Stunden.
-- [Mietkoch in München](https://avorix.de/personal/muenchen): Festangestellte Köche mieten im Großraum München, auch für Bankette und Messewochen.
-- [Mietkoch in Frankfurt](https://avorix.de/personal/frankfurt): Festangestellte Köche mieten in Frankfurt und Rhein-Main, in der Regel innerhalb von 24 bis 72 Stunden.
-- [Mietkoch in Tirol](https://avorix.de/personal/tirol): Festangestellte Köche mieten in Tirol für die Saison, grenzüberschreitend ordnungsgemäß gemeldet.
-- [Mietkoch in Stuttgart](https://avorix.de/personal/stuttgart): Festangestellte Köche mieten in Stuttgart und im Umland, für Hotels, Restaurants und Betriebskantinen.
-- [Mietkoch in Vorarlberg](https://avorix.de/personal/vorarlberg): Festangestellte Köche mieten in Vorarlberg, vom Rheintal bis zum Arlberg, grenzüberschreitend ordnungsgemäß gemeldet.
-- [Servicepersonal](https://avorix.de/personal/service): Festangestellte Servicekräfte für Restaurant, Bankett und Saison, zusätzlich zum Küchenpersonal.
-- [Jobs bei Avorix](https://avorix.de/jobs): Als Beikoch, Koch, Souschef oder Servicekraft fest angestellt in wechselnden Häusern in ganz Deutschland und Österreich, mit fairem, marktüblichem Gehalt.
-- [Unser System](https://avorix.de/system): Wie Koch-App, Schulung und Personal ineinandergreifen
-- [Koch-App](https://avorix.de/koch-app): Geführtes Arbeiten in der Küche, Funktionen der App im Detail
-- [Schulung](https://avorix.de/schulung): Anlernen des Küchenteams durch Avorix-Köche
-- [Pilotprogramm](https://avorix.de/pilotprogramm): Einstiegsangebot für Pilotbetriebe 2026
-- [Für Ferienhotels](https://avorix.de/fuer-hotels)
-- [Für Restaurants und Gasthöfe](https://avorix.de/fuer-restaurants)
-- [Für Sporthotels](https://avorix.de/fuer-sporthotels)
-- [Für Catering](https://avorix.de/fuer-catering): Köche und ganze Teams für Catering und Veranstaltungen, dazu die Koch-App für Abläufe am Einsatzort.
-- [Betriebsgastronomie](https://avorix.de/betriebsgastronomie): Betriebsgastronomie in Eigenregie: Betriebsformen, Kosten und Zuschuss, festangestellte Köche bei Ausfall und die Koch-App für gleichbleibende Abläufe.
-- [Über uns](https://avorix.de/ueber-uns): Gründer Börge Penk, Küchenchef mit 20 Jahren Praxis
-- [F&B-Beratung](https://avorix.de/fb-beratung): Blick von außen auf Karte, Abläufe und Kalkulation.
+- [Personal](https://avorix.de/personal/): Festangestellte Köche, rechtssicher verliehen (Arbeitnehmerüberlassung)
+- [Mietkoch am Bodensee](https://avorix.de/personal/bodensee/): Festangestellte Köche mieten am Bodensee, mit Sitz in Friedrichshafen, in der Regel innerhalb von 24 bis 72 Stunden.
+- [Mietkoch in München](https://avorix.de/personal/muenchen/): Festangestellte Köche mieten im Großraum München, auch für Bankette und Messewochen.
+- [Mietkoch in Frankfurt](https://avorix.de/personal/frankfurt/): Festangestellte Köche mieten in Frankfurt und Rhein-Main, in der Regel innerhalb von 24 bis 72 Stunden.
+- [Mietkoch in Tirol](https://avorix.de/personal/tirol/): Festangestellte Köche mieten in Tirol für die Saison, grenzüberschreitend ordnungsgemäß gemeldet.
+- [Mietkoch in Stuttgart](https://avorix.de/personal/stuttgart/): Festangestellte Köche mieten in Stuttgart und im Umland, für Hotels, Restaurants und Betriebskantinen.
+- [Mietkoch in Vorarlberg](https://avorix.de/personal/vorarlberg/): Festangestellte Köche mieten in Vorarlberg, vom Rheintal bis zum Arlberg, grenzüberschreitend ordnungsgemäß gemeldet.
+- [Servicepersonal](https://avorix.de/personal/service/): Festangestellte Servicekräfte für Restaurant, Bankett und Saison, zusätzlich zum Küchenpersonal.
+- [Jobs bei Avorix](https://avorix.de/jobs/): Als Beikoch, Koch, Souschef oder Servicekraft fest angestellt in wechselnden Häusern in ganz Deutschland und Österreich, mit fairem, marktüblichem Gehalt.
+- [Unser System](https://avorix.de/system/): Wie Koch-App, Schulung und Personal ineinandergreifen
+- [Koch-App](https://avorix.de/koch-app/): Geführtes Arbeiten in der Küche, Funktionen der App im Detail
+- [Schulung](https://avorix.de/schulung/): Anlernen des Küchenteams durch Avorix-Köche
+- [Pilotprogramm](https://avorix.de/pilotprogramm/): Einstiegsangebot für Pilotbetriebe
+- [Für Ferienhotels](https://avorix.de/fuer-hotels/)
+- [Für Restaurants und Gasthöfe](https://avorix.de/fuer-restaurants/)
+- [Für Sporthotels](https://avorix.de/fuer-sporthotels/)
+- [Für Catering](https://avorix.de/fuer-catering/): Köche und ganze Teams für Catering und Veranstaltungen, dazu die Koch-App für Abläufe am Einsatzort.
+- [Betriebsgastronomie](https://avorix.de/betriebsgastronomie/): Betriebsgastronomie in Eigenregie: Betriebsformen, Kosten und Zuschuss, festangestellte Köche bei Ausfall und die Koch-App für gleichbleibende Abläufe.
+- [Über uns](https://avorix.de/ueber-uns/): Gründer Börge Penk, Küchenchef mit 20 Jahren Praxis
+- [F&B-Beratung](https://avorix.de/fb-beratung/): Blick von außen auf Karte, Abläufe und Kalkulation.
 
 ## Wissen
 
-- [Wissen für Küche und Gastgewerbe](https://avorix.de/wissen): Praxiswissen aus der Küche: Personal-Engpässe lösen, Fremdpersonal rechtssicher einsetzen, Wareneinsatz und Kalkulation im Griff.
-- [Der Küchenchef kündigt: Notfallplan für die ersten 14 Tage](https://avorix.de/wissen/kuechenchef-kuendigt-notfallplan): Was Sie sofort tun können, damit der Betrieb weiterläuft. Schritt für Schritt.
-- [Koch kurzfristig gesucht: was in 72 Stunden geht](https://avorix.de/wissen/koch-kurzfristig-gesucht): Wege bei einem kurzfristigen Personalausfall in der Küche, wie schnell ein Koch über einen Personaldienstleister kommt (bei Avorix in der Regel 24 bis 72 Stunden) und was die Küche für den ersten Einsatztag vorbereitet.
-- [Mietkoch auf Rechnung: Wo Scheinselbständigkeit beginnt](https://avorix.de/wissen/mietkoch-scheinselbstaendigkeit): Woran Prüfer eine Scheinselbständigkeit erkennen, was Nachzahlungen kosten und wie Sie sich als Betrieb absichern.
-- [Arbeitnehmerüberlassung in der Gastronomie, einfach erklärt](https://avorix.de/wissen/arbeitnehmerueberlassung-gastronomie): AÜ-Erlaubnis, Equal Pay, Höchstüberlassungsdauer: wie der geregelte Weg zum Leihkoch funktioniert.
-- [Was kostet ein Mietkoch? Der Stundensatz, was drinsteckt, und der ehrliche Vergleich](https://avorix.de/wissen/mietkoch-kosten): Was im Stundensatz steckt, warum er über dem Lohn eines Angestellten liegt und wie Sie ihn mit den Vollkosten einer Festanstellung vergleichen.
-- [Küche outsourcen: drei Wege und wann welcher passt](https://avorix.de/wissen/kueche-outsourcen): Fremdvergabe an einen Caterer, geteilter Küchenchef oder Köche auf Zeit per Arbeitnehmerüberlassung, mit Vergleichstabelle und Entscheidungsfragen.
-- [Wareneinsatz berechnen: Formel, Zielwerte, typische Fehler](https://avorix.de/wissen/wareneinsatz-berechnen): Mit Rechner: Wareneinsatz und Quote in zwei Minuten ermitteln.
-- [Kalkulation in der Gastronomie: vom Einkaufspreis zum Verkaufspreis](https://avorix.de/wissen/kalkulation-gastronomie): Schritt für Schritt vom Wareneinsatz je Portion zum Preis, der trägt. Mit Beispielrechnung.
-- [Inventur in der Küche: Ablauf, Lagerorte, typische Fehler](https://avorix.de/wissen/inventur-gastronomie): Wie die Monatsinventur in Stunden statt Tagen gelingt und warum ohne sie jede Quote Schätzung bleibt.
-- [Rezepte standardisieren: gleiche Qualität an jedem Posten](https://avorix.de/wissen/rezepte-standardisieren): Was ein brauchbarer Rezept-Standard enthält und wie er sich im Alltag durchsetzt.
-- [Menüplan und Einkaufsliste: Wochenplanung, die hält](https://avorix.de/wissen/menueplan-einkaufsliste): Vom Wochenplan über die Mengen zur Bestellung, in dieser Reihenfolge.
-- [Cook and Chill in der Hotelküche: Verfahren, Temperaturen, Grenzen](https://avorix.de/wissen/cook-and-chill-hotelkueche): Ablauf, Temperaturen nach DIN, was es bringt, wo es nicht passt und was es von der Küche verlangt.
-- [Wie viele Servicekräfte pro Gast? Die Faustregeln](https://avorix.de/wissen/servicekraefte-pro-gast): Personalbedarf im Service für Menü, Bankett, Hochzeit und Buffet, die Faktoren, die ihn verschieben, und eine Beispielrechnung vom Pass aus.
-- [Fachkräftemangel in der Küche: die Zahlen 2026](https://avorix.de/wissen/fachkraeftemangel-kueche): Belegte Zahlen zum Mangel an Köchen in Deutschland und Österreich (gemeldete Stellen, Fachkräftelücke, Vakanzzeit, Ausbildungsverträge, Vertragslösungen, Einwanderungsgeschichte), jeweils mit Stand und Primärquelle, und was daraus für Küchenbetriebe folgt.
-- [Wie viele Köche braucht ein Restaurant? Der Personalbedarf der Küche](https://avorix.de/wissen/personalbedarf-kueche): Personalbedarf der Küche in drei Schritten (Posten je Service, Wochenstunden, Nettoarbeitszeit nach Urlaub und Krankheit), mit Beispielrechnung, Arbeitszeitgesetz (Pausen, Ruhezeit, freie Sonntage) und der Frage, ob die Reserve fest oder auf Zeit besetzt wird.
+- [Wissen für Küche und Gastgewerbe](https://avorix.de/wissen/): Praxiswissen aus der Küche: Personal-Engpässe lösen, Fremdpersonal rechtssicher einsetzen, Wareneinsatz und Kalkulation im Griff.
+- [Der Küchenchef kündigt: Notfallplan für die ersten 14 Tage](https://avorix.de/wissen/kuechenchef-kuendigt-notfallplan/): Was Sie sofort tun können, damit der Betrieb weiterläuft. Schritt für Schritt.
+- [Koch kurzfristig gesucht: was in 72 Stunden geht](https://avorix.de/wissen/koch-kurzfristig-gesucht/): Wege bei einem kurzfristigen Personalausfall in der Küche, wie schnell ein Koch über einen Personaldienstleister kommt (bei Avorix in der Regel 24 bis 72 Stunden) und was die Küche für den ersten Einsatztag vorbereitet.
+- [Mietkoch auf Rechnung: Wo Scheinselbständigkeit beginnt](https://avorix.de/wissen/mietkoch-scheinselbstaendigkeit/): Woran Prüfer eine Scheinselbständigkeit erkennen, was Nachzahlungen kosten und wie Sie sich als Betrieb absichern.
+- [Arbeitnehmerüberlassung in der Gastronomie, einfach erklärt](https://avorix.de/wissen/arbeitnehmerueberlassung-gastronomie/): AÜ-Erlaubnis, Equal Pay, Höchstüberlassungsdauer: wie der geregelte Weg zum Leihkoch funktioniert.
+- [Was kostet ein Mietkoch? Der Stundensatz, was drinsteckt, und der ehrliche Vergleich](https://avorix.de/wissen/mietkoch-kosten/): Was im Stundensatz steckt, warum er über dem Lohn eines Angestellten liegt und wie Sie ihn mit den Vollkosten einer Festanstellung vergleichen.
+- [Küche outsourcen: drei Wege und wann welcher passt](https://avorix.de/wissen/kueche-outsourcen/): Fremdvergabe an einen Caterer, geteilter Küchenchef oder Köche auf Zeit per Arbeitnehmerüberlassung, mit Vergleichstabelle und Entscheidungsfragen.
+- [Wareneinsatz berechnen: Formel, Zielwerte, typische Fehler](https://avorix.de/wissen/wareneinsatz-berechnen/): Mit Rechner: Wareneinsatz und Quote in zwei Minuten ermitteln.
+- [Kalkulation in der Gastronomie: vom Einkaufspreis zum Verkaufspreis](https://avorix.de/wissen/kalkulation-gastronomie/): Schritt für Schritt vom Wareneinsatz je Portion zum Preis, der trägt. Mit Beispielrechnung.
+- [Inventur in der Küche: Ablauf, Lagerorte, typische Fehler](https://avorix.de/wissen/inventur-gastronomie/): Wie die Monatsinventur in Stunden statt Tagen gelingt und warum ohne sie jede Quote Schätzung bleibt.
+- [Rezepte standardisieren: gleiche Qualität an jedem Posten](https://avorix.de/wissen/rezepte-standardisieren/): Was ein brauchbarer Rezept-Standard enthält und wie er sich im Alltag durchsetzt.
+- [Menüplan und Einkaufsliste: Wochenplanung, die hält](https://avorix.de/wissen/menueplan-einkaufsliste/): Vom Wochenplan über die Mengen zur Bestellung, in dieser Reihenfolge.
+- [Cook and Chill in der Hotelküche: Verfahren, Temperaturen, Grenzen](https://avorix.de/wissen/cook-and-chill-hotelkueche/): Ablauf, Temperaturen nach DIN, was es bringt, wo es nicht passt und was es von der Küche verlangt.
+- [Wie viele Servicekräfte pro Gast? Die Faustregeln](https://avorix.de/wissen/servicekraefte-pro-gast/): Personalbedarf im Service für Menü, Bankett, Hochzeit und Buffet, die Faktoren, die ihn verschieben, und eine Beispielrechnung vom Pass aus.
+- [Fachkräftemangel in der Küche: die Zahlen 2026](https://avorix.de/wissen/fachkraeftemangel-kueche/): Belegte Zahlen zum Mangel an Köchen in Deutschland und Österreich (gemeldete Stellen, Fachkräftelücke, Vakanzzeit, Ausbildungsverträge, Vertragslösungen, Einwanderungsgeschichte), jeweils mit Stand und Primärquelle, und was daraus für Küchenbetriebe folgt.
+- [Wie viele Köche braucht ein Restaurant? Der Personalbedarf der Küche](https://avorix.de/wissen/personalbedarf-kueche/): Personalbedarf der Küche in drei Schritten (Posten je Service, Wochenstunden, Nettoarbeitszeit nach Urlaub und Krankheit), mit Beispielrechnung, Arbeitszeitgesetz (Pausen, Ruhezeit, freie Sonntage) und der Frage, ob die Reserve fest oder auf Zeit besetzt wird.
 
 ## English pages
 
-- [Staff](https://avorix.de/en/staff): Permanently employed chefs hired out to hotels and restaurants in Germany and Austria, under the official German staffing licence.
-- [The Cook App](https://avorix.de/en/cook-app): Step-by-step recipe guidance, menu planner, portion calculator, shopping lists and food cost analysis.
-- [The Training](https://avorix.de/en/training): An Avorix chef records your menu and trains your kitchen team at the stove, as a block or live during service.
-- [How It All Works Together](https://avorix.de/en/system): How the Avorix Cook App, the training and the staffing module work together as one kitchen system.
-- [Pilot Program](https://avorix.de/en/pilot-program): The 2026 Pilot Program, three hotel kitchens at around half the regular price, results evaluated anonymously.
-- [About Us](https://avorix.de/en/about): Founder Börge Penk, head chef with 20 years of practice.
-- [Contact](https://avorix.de/en/contact): Request a demo or ask about staff.
-- [Chef jobs (English)](https://avorix.de/en/jobs/cook): Employed as a chef by a German company, working anywhere in Germany and Austria. Fair salary in line with the market, accommodation paid, travel reimbursed. Good English is enough.
-- [Szakács állás (magyarul)](https://avorix.de/hu/szakacs-allas): Chef job in Austria and Germany, employed by a German company, page in Hungarian. Accommodation paid, travel reimbursed, good English is enough.
+- [Staff](https://avorix.de/en/staff/): Permanently employed chefs hired out to hotels and restaurants in Germany and Austria, under the official German staffing licence.
+- [The Cook App](https://avorix.de/en/cook-app/): Step-by-step recipe guidance, menu planner, portion calculator, shopping lists and food cost analysis.
+- [The Training](https://avorix.de/en/training/): An Avorix chef records your menu and trains your kitchen team at the stove, as a block or live during service.
+- [How It All Works Together](https://avorix.de/en/system/): How the Avorix Cook App, the training and the staffing module work together as one kitchen system.
+- [Pilot Program](https://avorix.de/en/pilot-program/): The Pilot Program, three hotel kitchens at around half the regular price, results evaluated anonymously.
+- [About Us](https://avorix.de/en/about/): Founder Börge Penk, head chef with 20 years of practice.
+- [Contact](https://avorix.de/en/contact/): Request a demo or ask about staff.
+- [Chef jobs (English)](https://avorix.de/en/jobs/cook/): Employed as a chef by a German company, working anywhere in Germany and Austria. Fair salary in line with the market, accommodation paid, travel reimbursed. Good English is enough.
+- [Szakács állás (magyarul)](https://avorix.de/hu/szakacs-allas/): Chef job in Austria and Germany, employed by a German company, page in Hungarian. Accommodation paid, travel reimbursed, good English is enough.
 
 ## Fakten
 
@@ -63,7 +63,7 @@
 - Tätig in: Deutschland und Österreich (keine Schweiz)
 - Besonderheit: behördliche Arbeitnehmerüberlassungserlaubnis der Bundesagentur für Arbeit
 - Küchenpersonal (Arbeitnehmerüberlassung mit behördlicher Erlaubnis) kann über avorix.de/personal angefragt werden.
-- Kontakt: https://avorix.de/kontakt
+- Kontakt: https://avorix.de/kontakt/
 
 Die Produktseiten enthalten echte Screenshots der Avorix Koch-App (Koch-Modus mit HACCP-Kontrollpunkten, Portionsrechner, Rezeptbibliothek, Menüplaner, Einkaufslisten).
 

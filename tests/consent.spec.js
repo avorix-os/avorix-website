@@ -528,7 +528,7 @@ test.describe('Consent Banner v3', () => {
       });
     });
     const personal = page.locator('[data-cta-event="cta_personal_click"]').first();
-    await expect(personal).toHaveAttribute('href', '/personal#anfrage');
+    await expect(personal).toHaveAttribute('href', '/personal/#anfrage');
     await personal.click();
     await page.waitForTimeout(500);
     const zaehler = await page.evaluate(() => ({

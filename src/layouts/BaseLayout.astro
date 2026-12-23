@@ -122,9 +122,9 @@ if (SPRACHPAARE[pfad]) {
       alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)
     ) : paar && (
       <>
-        <link rel="alternate" hreflang="de" href={`${siteUrl}${paar.de === "/" ? "/" : paar.de}`} />
-        <link rel="alternate" hreflang="en" href={`${siteUrl}${paar.en}`} />
-        <link rel="alternate" hreflang="x-default" href={`${siteUrl}${paar.de === "/" ? "/" : paar.de}`} />
+        <link rel="alternate" hreflang="de" href={`${siteUrl}${paar.de === "/" ? "/" : paar.de + "/"}`} />
+        <link rel="alternate" hreflang="en" href={`${siteUrl}${paar.en + "/"}`} />
+        <link rel="alternate" hreflang="x-default" href={`${siteUrl}${paar.de === "/" ? "/" : paar.de + "/"}`} />
       </>
     )}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />

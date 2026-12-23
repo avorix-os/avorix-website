@@ -9,7 +9,7 @@ import Altcha from "./Altcha.astro";
 interface Props { lang?: "de" | "en"; class?: string; }
 const { lang = "de", class: extraClass = "" } = Astro.props as Props;
 const kennung = lang === "en" ? "en-termin" : "termin";
-const DS = lang === "en" ? "/en/privacy" : "/datenschutz";
+const DS = lang === "en" ? "/en/privacy/" : "/datenschutz/";
 
 const T = {
   de: {

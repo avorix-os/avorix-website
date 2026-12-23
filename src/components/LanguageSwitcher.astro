@@ -88,6 +88,6 @@ if (lang === "de") {
   }
 </style>
 
-<a href={otherPath} class="lang-switch">
+<a href={otherPath === "/" ? "/" : otherPath + "/"} class="lang-switch">
   {languages[otherLang]}
 </a>

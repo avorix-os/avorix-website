@@ -17,7 +17,7 @@ const schema = [
     "@type": "Article",
     "headline": "Was kostet ein Mietkoch? Der Stundensatz, was drinsteckt, und der ehrliche Vergleich",
     "datePublished": "2026-09-14",
-    "dateModified": "2026-09-14",
+    "dateModified": "2026-12-23",
     "publisher": { "@type": "Organization", "@id": "https://avorix.de/#organization", "name": "AVORIX GmbH", "url": "https://avorix.de" },
     "author": {
       "@type": "Person",
@@ -36,14 +36,14 @@ const schema = [
       { "@type": "Question", "name": "Warum ist ein Mietkoch pro Stunde teurer als mein Angestellter?", "acceptedAnswer": { "@type": "Answer", "text": "Weil der Stundensatz Vollkosten sind und der Stundenlohn Teilkosten. Rechnen Sie Ihren Angestellten auf produktive Stunden um, inklusive Urlaub, Krankheit und Arbeitgeberanteilen, dann schrumpft der Abstand erheblich." } },
       { "@type": "Question", "name": "Gibt es eine Mindestabnahme oder Mindestdauer?", "acceptedAnswer": { "@type": "Answer", "text": "Bei Avorix nicht. Viele Häuser überbrücken zwei Wochen, andere buchen eine Saison. Was die Dauer für Ihren Satz bedeutet, steht im Angebot, bevor der Einsatz beginnt." } },
       { "@type": "Question", "name": "Kommen zum Stundensatz noch Kosten dazu?", "acceptedAnswer": { "@type": "Answer", "text": "Was dazukommen kann, etwa Fahrt oder Unterkunft, besprechen wir vorab, bevor der Einsatz beginnt. Auf der Rechnung steht nichts, was nicht vorher vereinbart war." } },
-      { "@type": "Question", "name": "Was kostet ein selbständiger Mietkoch auf Rechnung?", "acceptedAnswer": { "@type": "Answer", "text": "Auf dem Papier oft weniger. Im Prüffall kann daraus eine Nachzahlung der Sozialbeiträge für rund vier Jahre werden, bei Vorsatz bis zu dreißig. Das ist der teuerste Stundensatz, den es gibt." } }
+      { "@type": "Question", "name": "Was kostet ein selbständiger Mietkoch auf Rechnung?", "acceptedAnswer": { "@type": "Answer", "text": "Öffentlich genannt werden meist 35 bis 60 Euro netto je Stunde (Stand Dezember 2026), oft kommen Vermittlung, Fahrt und Unterkunft dazu. Auf dem Papier ist das oft weniger. Im Prüffall kann daraus eine Nachzahlung der Sozialbeiträge für rund vier Jahre werden, bei Vorsatz bis zu dreißig. Das ist der teuerste Stundensatz, den es gibt." } }
     ]
   }
 ];
 ---
 <BaseLayout
   title="Mietkoch Kosten und Preise: der Stundensatz erklärt"
-  description="Öffentlich genannte Sätze für Mietköche liegen bei etwa 60 bis 100 Euro je Stunde. Was drinsteckt und wie Sie ehrlich mit einer Festanstellung vergleichen."
+  description="Selbständige Mietköche nennen meist 35 bis 60 Euro je Stunde. Was bei festangestellten Köchen im Satz steckt und wie Sie ehrlich vergleichen."
   ogType="article"
   schemaOrg={schema}
 >
@@ -51,9 +51,9 @@ const schema = [
     <div class="content-width">
       <p class="eyebrow mb-4"><a href="/wissen/" class="eyebrow-link">Wissen</a></p>
       <h1 class="mb-4">Was kostet ein Mietkoch? Der Stundensatz, was drinsteckt, und der ehrliche Vergleich</h1>
-      <p class="artikel-datum mb-6">Von Börge Penk, Küchenchef und Gründer &middot; Aktualisiert am 14.09.2026</p>
+      <p class="artikel-datum mb-6">Von Börge Penk, Küchenchef und Gründer &middot; Aktualisiert am 23.12.2026</p>
       <p id="direktantwort" class="lead max-w-[var(--spalte-text)]" style="color:var(--druck)">
-        Ein Mietkoch kostet einen Stundenverrechnungssatz, in dem Lohn, Arbeitgeberanteile zur Sozialversicherung, Urlaub, Krankheit, Ausfallrisiko und die Leistung des Verleihers enthalten sind. Er liegt deshalb deutlich über dem reinen Stundenlohn eines angestellten Kochs. Öffentlich genannte Sätze im deutschen Markt reichen von etwa 60 bis 100 Euro je Stunde. Ob das teuer ist, entscheidet nicht der Satz, sondern der Vergleich mit dem, was die Stunde eines Angestellten wirklich kostet, und mit dem, was ein leerer Posten kostet.
+        Ein Mietkoch kostet einen Stundenverrechnungssatz, in dem Lohn, Arbeitgeberanteile zur Sozialversicherung, Urlaub, Krankheit, Ausfallrisiko und die Leistung des Verleihers enthalten sind. Er liegt deshalb deutlich über dem reinen Stundenlohn eines angestellten Kochs. Selbständige Mietköche auf Rechnung nennen öffentlich meist 35 bis 60 Euro netto je Stunde (Stand Dezember 2026). Arbeitgeberanteile, bezahlter Urlaub und Lohnfortzahlung sind darin nicht enthalten. Ob ein Mietkoch teuer ist, entscheidet nicht der Satz, sondern der Vergleich mit dem, was die Stunde eines Angestellten wirklich kostet, und mit dem, was ein leerer Posten kostet.
       </p>
     </div>
   </section>
@@ -61,6 +61,22 @@ const schema = [
  <section class="reveal section-gap">
     <div class="content-width">
       <div class="artikel-prosa">
+        <h2>Mietkoch-Preise im Überblick</h2>
+        <div class="tabelle-scroll">
+          <table>
+            <thead>
+              <tr><th></th><th>Mietkoch auf Rechnung</th><th>Festangestellter Koch vom Verleiher</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Wer den Koch beschäftigt</th><td>niemand, er arbeitet selbständig</td><td>der Verleiher, der Koch ist fest angestellt und sozialversichert</td></tr>
+              <tr><th scope="row">Preis je Stunde</th><td>meist 35 bis 60 Euro netto, Küchenchefs am oberen Ende</td><td>fester Stundensatz im Angebot, bei Avorix nach dem kostenlosen Erstgespräch</td></tr>
+              <tr><th scope="row">Arbeitgeberanteile, bezahlter Urlaub, Lohnfortzahlung</th><td>nicht enthalten</td><td>enthalten</td></tr>
+              <tr><th scope="row">Was dazukommen kann</th><td>Vermittlung, Fahrt, Unterkunft</td><td>Fahrt oder Unterkunft, vorab vereinbart</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Spanne aus öffentlichen Preisangaben von Mietkoch-Anbietern in Deutschland, Stand Dezember 2026.</p>
+
         <h2>Was im Stundensatz steckt</h2>
         <p>Der Stundensatz ist keine Marge auf einen Lohn, sondern eine Summe aus Positionen, die bei einem angestellten Koch einzeln anfallen und meist niemand zusammenzählt.</p>
         <div class="tabelle-scroll">
@@ -100,10 +116,10 @@ const schema = [
         <p>Ein Stundensatz, der unter den Vollkosten eines angestellten Kochs liegt, kann nicht aus Lohn, Sozialabgaben und Urlaub bestehen. Irgendetwas fehlt. In der Praxis fehlt meistens die Anstellung: Der „Mietkoch“ ist ein Selbständiger auf Rechnung, der Anbieter kassiert eine Provision, und das Risiko der Scheinselbständigkeit liegt bei Ihnen. Was das im Prüffall kostet, steht hier: <a href="/wissen/mietkoch-scheinselbstaendigkeit/" class="typo-link">Mietkoch auf Rechnung: Wo Scheinselbständigkeit beginnt</a></p>
 
         <h2>Was den Satz nach oben oder unten bewegt</h2>
-        <p>Innerhalb der Marktspanne entscheiden vier Dinge über den konkreten Satz: die <strong>Qualifikation</strong> (Commis, Chef de Partie, Sous-Chef, Küchenchef), die <strong>Einsatzdauer</strong> (ein Wochenende kostet je Stunde mehr als eine Saison), der <strong>Vorlauf</strong> (wer heute für morgen sucht, zahlt für die Verfügbarkeit) und die <strong>Region</strong> (Anfahrt, Unterkunft, Auslandsmeldungen). Wer den Satz senken will, dreht am zweiten und dritten Punkt: früh anfragen und länger planen.</p>
+        <p>Vier Dinge entscheiden über den konkreten Satz: die <strong>Qualifikation</strong> (Commis, Chef de Partie, Sous-Chef, Küchenchef), die <strong>Einsatzdauer</strong> (ein Wochenende kostet je Stunde mehr als eine Saison), der <strong>Vorlauf</strong> (wer heute für morgen sucht, zahlt für die Verfügbarkeit) und die <strong>Region</strong> (Anfahrt, Unterkunft, Auslandsmeldungen). Wer den Satz senken will, dreht am zweiten und dritten Punkt: früh anfragen und länger planen.</p>
 
         <h2>Wie Avorix abrechnet</h2>
-        <p>Avorix nennt keinen Katalogpreis, weil die vier Faktoren oben in jedem Haus anders liegen. Sie bekommen im Erstgespräch (30 Minuten, kostenlos) einen festen Stundensatz für Ihren Einsatz, ohne versteckte Posten, und der gilt, bevor der Koch kommt. Für die ersten Betriebe gelten 2026 Pilotkonditionen deutlich unter dem regulären Preis. Was Sie für einen Mietkoch nie zahlen: Vermittlungshonorar, Ausfalltage des Kochs, Sozialabgaben.</p>
+        <p>Avorix nennt keinen Katalogpreis, weil die vier Faktoren oben in jedem Haus anders liegen. Sie bekommen im Erstgespräch (30 Minuten, kostenlos) einen festen Stundensatz für Ihren Einsatz, ohne versteckte Posten, und der gilt, bevor der Koch kommt. Für die ersten Betriebe gelten Pilotkonditionen deutlich unter dem regulären Preis. Was Sie für einen Mietkoch nie zahlen: Vermittlungshonorar, Ausfalltage des Kochs, Sozialabgaben.</p>
       </div>
     </div>
   </section>
@@ -127,7 +143,7 @@ const schema = [
         </details>
         <details class="faq-item">
           <summary class="faq-q">Was kostet ein selbständiger Mietkoch auf Rechnung?<svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 6.75L9 11.25L13.5 6.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-          <div class="faq-body"><div class="faq-inner"><p>Auf dem Papier oft weniger. Im Prüffall kann daraus eine Nachzahlung der Sozialbeiträge für rund vier Jahre werden, bei Vorsatz bis zu dreißig. Das ist der teuerste Stundensatz, den es gibt.</p></div></div>
+          <div class="faq-body"><div class="faq-inner"><p>Öffentlich genannt werden meist 35 bis 60 Euro netto je Stunde (Stand Dezember 2026), oft kommen Vermittlung, Fahrt und Unterkunft dazu. Auf dem Papier ist das oft weniger. Im Prüffall kann daraus eine Nachzahlung der Sozialbeiträge für rund vier Jahre werden, bei Vorsatz bis zu dreißig. Das ist der teuerste Stundensatz, den es gibt.</p></div></div>
         </details>
       </div>
       <p class="text-sm mt-6" style="color:var(--grau)">Dieser Beitrag ist eine allgemeine Orientierung und keine Rechts- oder Steuerberatung.</p>
