@@ -1,0 +1,294 @@
+---
+// Anweisung 94, Teil 1: gemeinsamer Baustein fuer den Abschnitt
+// „Personal anfragen.“ — genutzt von /personal/ und den sechs Stadt- und
+// Regionsseiten (/personal/muenchen/, /stuttgart/, /frankfurt/, /bodensee/,
+// /tirol/, /vorarlberg/). Alle Texte wortgleich wie bisher auf /personal/.
+// Props:
+//   seite       — Wert des versteckten Felds `seite` (fest im HTML der Seite)
+//   telefonCta  — data-cta-location der Telefonkarte (z. B. personal-muenchen-anfrage)
+import Altcha from "./Altcha.astro";
+
+interface Props {
+  seite: string;
+  telefonCta: string;
+}
+
+const { seite, telefonCta } = Astro.props;
+---
+
+  {/* Anfrage-Strecke (12b, Sektion 11) — Anweisung 94: gemeinsamer Baustein */}
+ <section id="anfrage" class="reveal section-gap section-band">
+    <div class="content-width">
+      <h2 class="mb-6" style="color:var(--druck)">Personal anfragen.</h2>
+      <p class="formular-pflicht">Felder mit * brauchen wir, alles andere ist freiwillig.</p>
+      <div class="anfrage-grid">
+        <form id="personal-form" class="card anfrage-form-wrap space-y-6" action="/api/formular" method="POST">
+          {/* Anweisung 45: eigener Formular-Dienst statt Formspree. Betreff setzt der Dienst. */}
+          <input type="hidden" name="formular" value="personal" />
+          <input type="text" name="honig_topf" data-1p-ignore="true" data-bwignore="true" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="hidden" name="form_ts" id="personal-ts" value="" />
+          {/* Anweisung 94, Teil 3: verstecktes Feld `seite`, Wert fest im HTML der jeweiligen Seite. */}
+          <input type="hidden" name="seite" value={seite} />
+
+          <div>
+            <label for="pa-betrieb" class="anfrage-label">
+              Betrieb <span style="color:var(--akzent)">*</span>
+            </label>
+            <input type="text" id="pa-betrieb" name="betrieb" required autocomplete="organization" class="anfrage-field" />
+          </div>
+
+          <div>
+            <label for="pa-name" class="anfrage-label">
+              Ihr Name <span style="color:var(--akzent)">*</span>
+            </label>
+            <input type="text" id="pa-name" name="name" required autocomplete="name" class="anfrage-field" />
+          </div>
+
+          <div>
+            <label for="pa-telefon" class="anfrage-label">
+              Telefon <span style="color:var(--akzent)">*</span>
+            </label>
+            <input type="tel" id="pa-telefon" name="telefon" required autocomplete="tel" class="anfrage-field" />
+          </div>
+
+          <div>
+            <label for="pa-email" class="anfrage-label">
+              E-Mail <span class="anfrage-label-opt">(optional)</span>
+            </label>
+            <input type="email" id="pa-email" name="email" autocomplete="email" class="anfrage-field" />
+          </div>
+
+          <div>
+            <label for="pa-ab-wann" class="anfrage-label">
+              Ab wann brauchen Sie jemanden? <span style="color:var(--akzent)">*</span>
+            </label>
+            <input
+              type="text"
+              id="pa-ab-wann"
+              name="ab_wann"
+              required
+              placeholder="z.B. sofort oder ab 15. September"
+              class="anfrage-field"
+            />
+          </div>
+
+          {/* Anweisung 77: freiwilliges Feld, drei Knoepfe, keine Vorauswahl. */}
+          <fieldset class="anfrage-fieldset">
+            <legend class="anfrage-label">
+              F&uuml;r wie lange brauchen Sie jemanden? <span class="anfrage-label-opt">(optional)</span>
+            </legend>
+            <div class="anfrage-dauer">
+              <label class="anfrage-dauer-opt">
+                <input type="radio" name="dauer" value="ein paar Tage oder Wochen" />
+                <span>Ein paar Tage oder Wochen</span>
+              </label>
+              <label class="anfrage-dauer-opt">
+                <input type="radio" name="dauer" value="eine Saison" />
+                <span>Eine Saison</span>
+              </label>
+              <label class="anfrage-dauer-opt">
+                <input type="radio" name="dauer" value="dauerhaft" />
+                <span>Dauerhaft</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div>
+            <label for="pa-hinweis" class="anfrage-label">
+              Was sollen wir wissen? <span class="anfrage-label-opt">(optional)</span>
+            </label>
+            <textarea id="pa-hinweis" name="hinweis" rows="4" class="anfrage-field anfrage-textarea"></textarea>
+          </div>
+
+          {/* Anweisung 94, Teil 2: letzte Frage vor dem Spamschutz, freiwillig. */}
+          <div>
+            <label for="pa-herkunft" class="anfrage-label">
+              Wie sind Sie auf Avorix aufmerksam geworden? <span class="anfrage-label-opt">(optional)</span>
+            </label>
+            <select id="pa-herkunft" name="herkunft" class="anfrage-field">
+              <option value="" selected>Bitte auswählen</option>
+              <option value="google-anzeige">Google-Anzeige</option>
+              <option value="google-suche">Google-Suche</option>
+              <option value="ki">KI-Assistent, z. B. ChatGPT</option>
+              <option value="empfehlung">Empfehlung</option>
+              <option value="social">LinkedIn, Instagram oder Facebook</option>
+              <option value="kunde">Wir sind schon Kunde bei Avorix</option>
+              <option value="anderes">Anderes</option>
+            </select>
+          </div>
+
+          <div id="personal-success" class="hidden anfrage-success-msg">
+            Ihre Anfrage ist da. Wir melden uns innerhalb von 24 Stunden.
+          </div>
+
+          <Altcha sprache="de" />
+          <button
+            type="submit"
+            class="btn btn-primary anfrage-submit"
+          >
+            Anfrage senden
+          </button>
+          <p class="formular-hinweis">
+            Wir verarbeiten Ihre Angaben zur Bearbeitung Ihrer Anfrage.
+            Weitere Informationen finden Sie in unserer <a href="/datenschutz/" class="typo-link">Datenschutzerkl&auml;rung</a>.
+          </p>
+          {/* Anweisung 77 (Teil 2, Kanzlei-Vorbehalt): was nach der Anfrage passiert. */}
+          <div class="anfrage-ablauf">
+            <p class="anfrage-ablauf-titel">Was nach Ihrer Anfrage passiert</p>
+            <p>Wir melden uns innerhalb von 24 Stunden und kl&auml;ren, wen Sie brauchen und f&uuml;r wie lange. F&uuml;r einen Einsatz &uuml;ber Avorix suchen wir die passenden Leute aus; Avorix bleibt der Arbeitgeber, und Sie zahlen die geleisteten Stunden. M&ouml;chten Sie jemanden dauerhaft oder f&uuml;r eine Saison selbst einstellen, zeigen wir Ihnen passende Bewerber, zuerst als Kurzprofil ohne Namen. Dann sind Sie der Arbeitgeber, und es f&auml;llt in der Regel ein einmaliges Vermittlungshonorar an.</p>
+          </div>
+        </form>
+
+        <div class="card anfrage-telefon-karte">
+          <h3 class="mb-4">Im Notfall geht es schneller am Telefon.</h3>
+          <p class="mb-4">
+            <a
+              href="tel:+4975413973915"
+              data-cta-location={telefonCta}
+              data-cta-event="personal_anruf_click"
+              class="telefon-link"
+            >07541 3973915</a>
+          </p>
+          <p class="leading-relaxed" style="color: var(--druck)">
+            Montag bis Freitag von 8 bis 17 Uhr sind wir pers&ouml;nlich da. Au&szlig;erhalb sprechen Sie aufs Band und wir rufen zur&uuml;ck. Einsatzbereit sind wir rund um die Uhr, auch nachts und am Wochenende.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style>
+/* Honigtopf: fuer Menschen unsichtbar, fuer Bots ein Koeder (Anweisung 45) */
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+/* Anfrage-Strecke (12b, Sektion 11) */
+.anfrage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .anfrage-grid {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: start;
+  }
+}
+.anfrage-form-wrap {
+  padding: 2rem;
+}
+.anfrage-telefon-karte {
+  padding: 2rem;
+}
+/* Anweisung 40 (C1): grosse Telefonnummer nutzt jetzt die geteilte
+   .telefon-link-Klasse (>=44px). Hier nur noch die Kartengroesse. */
+.anfrage-telefon-karte .telefon-link {
+  font-family: var(--f-head);
+  font-size: 24px;
+}
+.anfrage-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--druck);
+  margin-bottom: 8px;
+}
+.anfrage-label-opt {
+  font-weight: 400;
+  color: var(--grau);
+}
+.anfrage-field {
+  width: 100%;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: 16px;
+  font-family: var(--f-body);
+  color: var(--druck);
+  transition: border-color .15s;
+  appearance: auto;
+  box-sizing: border-box;
+}
+.anfrage-field:focus {
+  outline: none;
+  border-color: var(--akzent);
+}
+.anfrage-field:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+.anfrage-textarea {
+  resize: none;
+}
+/* Anweisung 77: Feld „Fuer wie lange?" — drei Knoepfe gestapelt, linksbuendig. */
+.anfrage-fieldset { border: 0; padding: 0; margin: 0; }
+.anfrage-fieldset legend { padding: 0; }
+.anfrage-dauer { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.anfrage-dauer-opt { position: relative; display: block; cursor: pointer; }
+.anfrage-dauer-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.anfrage-dauer-opt span {
+  display: flex; align-items: center; justify-content: flex-start; text-align: left;
+  min-height: 0; padding: 12px 16px;
+  border: 1px solid var(--linie); border-radius: var(--radius);
+  background: var(--flaeche); font-weight: 600; color: var(--druck);
+  transition: border-color .15s, background-color .15s;
+}
+.anfrage-dauer-opt input:checked + span { border-color: var(--akzent); background: #F3D9C8; color: var(--akzent); }
+.anfrage-dauer-opt input:focus-visible + span { outline: 3px solid var(--akzent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .anfrage-dauer-opt span { transition: none; } }
+/* Anweisung 77: Absatz „Was nach Ihrer Anfrage passiert" unter dem Formular. */
+.anfrage-ablauf { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--linie); font-size: 15px; line-height: 1.6; color: var(--druck); }
+.anfrage-ablauf-titel { font-weight: 700; color: var(--druck); margin-bottom: 6px; }
+.anfrage-field:invalid:not(:placeholder-shown) {
+  border-color: var(--fehler);
+}
+.anfrage-submit {
+  width: 100%;
+}
+.anfrage-success-msg {
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #F3D9C8;
+  color: var(--akzent);
+  border: 1px solid var(--marker);
+}
+</style>
+
+<script>
+  /* Personal-Anfrage — gemeinsame Absende-Logik (A63), Event nur ohne Verdacht.
+     Anweisung 94: derselbe Abschnitt als Baustein auf /personal/ und den sechs
+     Stadt-/Regionsseiten; dasselbe Ereignis nach erfolgreichem Absenden. */
+  import { absenden } from '../scripts/formular';
+  const personalForm = document.getElementById('personal-form') as HTMLFormElement;
+  if (personalForm) {
+    let personalSent = false;
+    const tsField = document.getElementById('personal-ts') as HTMLInputElement | null;
+    if (tsField) tsField.value = String(Date.now());
+    personalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = personalForm.querySelector('[type="submit"]') as HTMLButtonElement;
+      const successMsg = document.getElementById('personal-success');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Wird gesendet…'; }
+      const r = await absenden(personalForm, { sprache: 'de' });
+      if (r.ok && !r.verdacht && !personalSent) {
+        personalSent = true;
+        // Anweisung 77: Kuerzel des Felds „Fuer wie lange?" mitgeben; leer, wenn nichts gewaehlt.
+        const dauerSel = personalForm.querySelector('input[name="dauer"]:checked') as HTMLInputElement | null;
+        const dauerMap: Record<string, string> = { 'ein paar Tage oder Wochen': 'kurz', 'eine Saison': 'saison', 'dauerhaft': 'dauerhaft' };
+        const dauer = dauerSel ? (dauerMap[dauerSel.value] || '') : '';
+        (window as any).dataLayer = (window as any).dataLayer || [];
+        (window as any).dataLayer.push({ event: 'personal_anfrage', form_name: 'personal', dauer });
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = r.ok ? 'Gesendet ✔' : 'Anfrage senden';
+      }
+      if (r.ok) {
+        personalForm.reset();
+        if (successMsg) successMsg.classList.remove('hidden');
+      }
+    });
+  }
+</script>

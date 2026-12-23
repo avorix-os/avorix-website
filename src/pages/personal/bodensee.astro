@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import AnfrageAbschnitt from "../../components/AnfrageAbschnitt.astro";
 import Stempel from "../../components/Stempel.astro";
 
 const schema = [
@@ -46,7 +47,7 @@ const schema = [
         Ein Koch fällt aus, die Terrasse ist voll? Wir leihen Ihnen unsere festangestellten Köche aus: für den Notfall, für die Saison, für den Übergang. Avorix sitzt in Friedrichshafen, unsere Wege am See sind kurz.
       </p>
       <div class="flex flex-wrap gap-4 mb-6">
-        <a href="/personal/#anfrage" data-cta-location="personal-bodensee-hero" data-cta-event="cta_personal_click" class="btn btn-primary">Personal anfragen</a>
+        <a href="#anfrage" data-cta-location="personal-bodensee-hero" data-cta-event="cta_personal_click" class="btn btn-primary">Personal anfragen</a>
       </div>
       <div class="hero-badges mb-6">
         <span class="check-badge"><span class="check-badge-mark">&#10003;</span> Behördliche Arbeitnehmerüberlassungserlaubnis (Agentur für Arbeit)</span>
@@ -110,6 +111,9 @@ const schema = [
     </div>
   </section>
 
+  {/* Anweisung 94, Teil 1: Anfrage-Abschnitt zwischen „So läuft ein Einsatz“ und „Fest angestellt“ */}
+  <AnfrageAbschnitt seite="/personal/bodensee/" telefonCta="personal-bodensee-anfrage" />
+
   {/* Fest angestellt statt auf Rechnung (wortgleich, dunkler Block) */}
  <section class="reveal section-gap section-dunkel">
     <div class="content-width text-spalte">
@@ -147,7 +151,7 @@ const schema = [
         <Stempel groesse="gross" />
       </div>
       <p class="mb-6 max-w-[var(--spalte-text)]" style="margin-inline:auto;color: var(--druck)">Kurze Wege, feste Köche, klare Verträge.</p>
-      <a href="/personal/" data-cta-location="personal-bodensee-ende" class="btn btn-primary">Personal anfragen</a>
+      <a href="#anfrage" data-cta-location="personal-bodensee-ende" class="btn btn-primary">Personal anfragen</a>
     </div>
   </section>
 </BaseLayout>

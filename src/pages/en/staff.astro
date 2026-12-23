@@ -490,6 +490,8 @@ const schemaOrg = [
           <input type="hidden" name="formular" value="en-staff" />
           <input type="text" name="honig_topf" data-1p-ignore="true" data-bwignore="true" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <input type="hidden" name="form_ts" value="" />
+          {/* Anweisung 94, Teil 3: verstecktes Feld `seite`, fest im HTML */}
+          <input type="hidden" name="seite" value="/en/staff/" />
 
           <div>
             <label for="st-business" class="anfrage-label">
@@ -538,6 +540,23 @@ const schemaOrg = [
               What should we know? <span class="anfrage-label-opt">(optional)</span>
             </label>
             <textarea id="st-note" name="hinweis" rows="4" class="anfrage-field anfrage-textarea"></textarea>
+          </div>
+
+          {/* Anweisung 94, Teil 2: letzte Frage vor dem Spamschutz, freiwillig. */}
+          <div>
+            <label for="st-herkunft" class="anfrage-label">
+              How did you hear about Avorix? <span class="anfrage-label-opt">(optional)</span>
+            </label>
+            <select id="st-herkunft" name="herkunft" class="anfrage-field">
+              <option value="" selected>Please select</option>
+              <option value="google-anzeige">Google ad</option>
+              <option value="google-suche">Google search</option>
+              <option value="ki">AI assistant, e.g. ChatGPT</option>
+              <option value="empfehlung">Recommendation</option>
+              <option value="social">LinkedIn, Instagram or Facebook</option>
+              <option value="kunde">We are already an Avorix customer</option>
+              <option value="anderes">Other</option>
+            </select>
           </div>
 
           <div id="staff-success" class="hidden anfrage-success-msg">

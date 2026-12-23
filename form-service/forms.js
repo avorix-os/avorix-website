@@ -70,6 +70,28 @@ const SPRACHE_SEITE = ['de', 'hu', 'en'];
 // WhatsApp-Nummer fuer Bestaetigung und Seite (international, nur Ziffern).
 const WHATSAPP = '4915754123492';
 
+// Anweisung 94, Teil 2+3: freiwillige Frage „Wie sind Sie auf Avorix aufmerksam
+// geworden?“ (Feld `herkunft`) und verstecktes Feld `seite` (fest im HTML der Seite)
+// in den Personalformularen. Feldwerte in beiden Sprachen dieselben.
+const HERKUNFT_WERTE = ['google-anzeige', 'google-suche', 'ki', 'empfehlung', 'social', 'kunde', 'anderes'];
+// Anzeige in der Benachrichtigung: deutscher Klartext aus der Tabelle in Teil 2,
+// auch bei en-staff. Leere Auswahl -> „keine Angabe“ (setzt server.js).
+const HERKUNFT_LABELS = {
+  'google-anzeige': 'Google-Anzeige',
+  'google-suche': 'Google-Suche',
+  'ki': 'KI-Assistent, z. B. ChatGPT',
+  'empfehlung': 'Empfehlung',
+  'social': 'LinkedIn, Instagram oder Facebook',
+  'kunde': 'Wir sind schon Kunde bei Avorix',
+  'anderes': 'Anderes',
+};
+// Seitenpfade, die das Feld `seite` annehmen darf (Teil 3); fehlt es -> „unbekannt“.
+const SEITEN_WERTE = [
+  '/personal/', '/personal/koch-mieten/', '/en/staff/',
+  '/personal/muenchen/', '/personal/stuttgart/', '/personal/frankfurt/',
+  '/personal/bodensee/', '/personal/tirol/', '/personal/vorarlberg/',
+];
+
 const FORMS = {
   kontakt: {
     lang: 'de',
@@ -93,8 +115,12 @@ const FORMS = {
       // Anweisung 77: freiwilliges Feld „Fuer wie lange?", direkt unter „Ab wann".
       f('dauer', false, LEN.auswahl, true),
       f('hinweis', false, LEN.freitext),
+      // Anweisung 94, Teil 3: zwei neue freiwillige Felder (nie Pflicht).
+      f('herkunft', false, LEN.auswahl, true),
+      f('seite', false, 100, true),
     ],
     ack: true,
+    herkunftSeite: true,
   },
   pilot: {
     lang: 'de',
@@ -129,8 +155,12 @@ const FORMS = {
       f('email', false, LEN.email, true),
       f('ab_wann', true, LEN.ab_wann, true),
       f('hinweis', false, LEN.freitext),
+      // Anweisung 94, Teil 3: zwei neue freiwillige Felder (nie Pflicht).
+      f('herkunft', false, LEN.auswahl, true),
+      f('seite', false, 100, true),
     ],
     ack: true,
+    herkunftSeite: true,
   },
   'en-pilot': {
     lang: 'en',
@@ -301,4 +331,4 @@ const FORMS = {
   },
 };
 
-module.exports = { FORMS, LEN, ROLLEN, WHATSAPP, WEGE };
+module.exports = { FORMS, LEN, ROLLEN, WHATSAPP, WEGE, HERKUNFT_WERTE, HERKUNFT_LABELS, SEITEN_WERTE };

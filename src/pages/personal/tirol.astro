@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import AnfrageAbschnitt from "../../components/AnfrageAbschnitt.astro";
 import Stempel from "../../components/Stempel.astro";
 
 const schema = [
@@ -46,7 +47,7 @@ const schema = [
         Wenn die Saison beginnt und die Küche nicht voll besetzt ist, leihen wir Ihnen unsere festangestellten Köche aus: für die Wintersaison, für den Sommer, für den Engpass dazwischen.
       </p>
       <div class="flex flex-wrap gap-4 mb-6">
-        <a href="/personal/#anfrage" data-cta-location="personal-tirol-hero" data-cta-event="cta_personal_click" class="btn btn-primary">Personal anfragen</a>
+        <a href="#anfrage" data-cta-location="personal-tirol-hero" data-cta-event="cta_personal_click" class="btn btn-primary">Personal anfragen</a>
       </div>
       <div class="hero-badges mb-6">
         <span class="check-badge"><span class="check-badge-mark">&#10003;</span> Behördliche Arbeitnehmerüberlassungserlaubnis (Agentur für Arbeit)</span>
@@ -99,6 +100,9 @@ const schema = [
     </div>
   </section>
 
+  {/* Anweisung 94, Teil 1: Anfrage-Abschnitt zwischen „So läuft ein Einsatz“ und „Fest angestellt“ */}
+  <AnfrageAbschnitt seite="/personal/tirol/" telefonCta="personal-tirol-anfrage" />
+
   {/* Fest angestellt statt auf Rechnung (wortgleich, dunkler Block) */}
  <section class="reveal section-gap section-dunkel">
     <div class="content-width text-spalte">
@@ -136,7 +140,7 @@ const schema = [
         <Stempel groesse="gross" />
       </div>
       <p class="mb-6 max-w-[var(--spalte-text)]" style="margin-inline:auto;color: var(--druck)">Die Saison wartet nicht.</p>
-      <a href="/personal/" data-cta-location="personal-tirol-ende" class="btn btn-primary">Personal anfragen</a>
+      <a href="#anfrage" data-cta-location="personal-tirol-ende" class="btn btn-primary">Personal anfragen</a>
     </div>
   </section>
 </BaseLayout>

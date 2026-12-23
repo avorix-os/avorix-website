@@ -18,7 +18,7 @@ const crypto = require('crypto');
 const Busboy = require('busboy');
 const nodemailer = require('nodemailer');
 
-const { FORMS, ROLLEN, WHATSAPP, WEGE } = require('./forms');
+const { FORMS, ROLLEN, WHATSAPP, WEGE, HERKUNFT_WERTE, HERKUNFT_LABELS, SEITEN_WERTE } = require('./forms');
 const altcha = require('./altcha');
 const spamfilter = require('./spamfilter');
 
@@ -403,6 +403,9 @@ function buildBody(def, kennung, fields, files, reasons) {
   lines.push('');
   for (const fld of def.fields) {
     if (fld.name === CFG.honeypotField) continue;
+    // Anweisung 94: herkunft/seiten erscheinen nicht als eigene Feld-Zeilen,
+    // sondern als zwei Zeilen unter die uebrigen Angaben (siehe unten).
+    if (def.herkunftSeite && (fld.name === 'herkunft' || fld.name === 'seite')) continue;
     // Anweisung 61: Sprache/Land/Sprachen nur zeigen, wenn belegt (deutsche
     // /jobs/-Bewerbungen senden sie nicht; die Seitensprache de ist der Normalfall
     // und bleibt aus der Benachrichtigung).
@@ -435,6 +438,12 @@ function buildBody(def, kennung, fields, files, reasons) {
     // Anweisung 92: Wunschzeit als Klartext.
     if (fld.name === 'zeit' && def.termin) val = ZEIT_LABELS[val] || ZEIT_LABELS.egal;
     lines.push(`${label}: ${val || '—'}`);
+  }
+  // Anweisung 94, Teil 3: zwei Zeilen unter die uebrigen Angaben. Anzeige der
+  // Herkunft als deutscher Klartext (auch bei en-staff), leere Auswahl -> „keine Angabe“.
+  if (def.herkunftSeite) {
+    lines.push(`Aufmerksam geworden über: ${HERKUNFT_LABELS[fields.herkunft] || 'keine Angabe'}`);
+    lines.push(`Seite: ${fields.seite || 'unbekannt'}`);
   }
   // Anweisung 92: Sprache der Terminanfrage (Antwort in dieser Sprache).
   if (def.termin) lines.push(`Sprache: ${def.lang === 'en' ? 'Englisch' : 'Deutsch'}`);
@@ -891,7 +900,7 @@ async function deliver(def, kennung, fields, files, verdacht, reasons, weg = {})
 // ---------------------------------------------------------------------------
 // Ablage (erst speichern, dann senden; 3.2 Punkt 12)
 // ---------------------------------------------------------------------------
-function storeRequest(kennung, fields, files) {
+function storeRequest(kennung, fields, files, verdacht) {
   const dir = path.join(CFG.dataDir, kennung);
   fs.mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -900,6 +909,7 @@ function storeRequest(kennung, fields, files) {
   const record = {
     kennung,
     received: new Date().toISOString(),
+    verdacht: !!verdacht, // Anweisung 94, Teil 4: Monatszahl zaehlt nur ohne Verdacht
     fields: { ...fields },
     attachments: (files || []).map((f) => ({ filename: f.filename, size: f.size })),
   };
@@ -1155,6 +1165,16 @@ async function handleForm(req, res) {
     return respondErr(req, res, 400, 'invalid_email');
   }
 
+  // Anweisung 94, Teil 3: `herkunft` und `seite` normalisieren. Alles andere als
+  // die sieben Werte wird als leer gespeichert, fehlende/ungueltige Seite als
+  // „unbekannt“. Beide Felder sind nie Pflicht.
+  if (def.herkunftSeite) {
+    const h = String(fields.herkunft || '').trim();
+    fields.herkunft = HERKUNFT_WERTE.includes(h) ? h : '';
+    const sw = String(fields.seite || '').trim();
+    fields.seite = SEITEN_WERTE.includes(sw) ? sw : 'unbekannt';
+  }
+
   // Anweisung 74: Bewerbung nur mit Arbeitserlaubnis. Fehlt die Angabe oder lautet
   // sie "Nein oder unklar", lehnt der Dienst ab: nichts speichern, nichts senden,
   // kein Ereignis (ok:false). Faengt direkte Anfragen ab, die die Browser-Sperre umgehen.
@@ -1209,7 +1229,7 @@ async function handleForm(req, res) {
   // --- Ablegen, dann senden (3.2 Punkt 12) ---
   let base;
   try {
-    base = storeRequest(kennung, fields, files);
+    base = storeRequest(kennung, fields, files, verdacht);
   } catch (e) {
     errlog('store', e.message);
     return respondErr(req, res, 500, 'store_failed');
@@ -1339,3 +1359,6 @@ server.listen(CFG.port, CFG.host, () => {
   pruneState();
   setInterval(pruneState, 5 * 60 * 1000);
 });
+
+// Interne Exporte fuer Tests (Anweisung 94).
+module.exports = { buildBody, subjectFor };
