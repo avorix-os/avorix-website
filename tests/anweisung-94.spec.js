@@ -36,7 +36,7 @@ test.describe('94-a/94-b/94-c: Stadt- und Regionsseiten', () => {
       await expect(form).toHaveAttribute('action', '/api/formular');
       await expect(form.locator('input[name="formular"]')).toHaveAttribute('value', 'personal');
       await expect(form.locator('input[name="seite"]')).toHaveAttribute('value', seite);
-      await expect(form.locator('input[name="website"].hp-field')).toHaveCount(1);
+      await expect(form.locator('input[name="honig_topf"].hp-field')).toHaveCount(1);
       await expect(form.locator('input[name="form_ts"]')).toHaveCount(1);
       await expect(form.locator('altcha-widget')).toHaveCount(1);
       // Erfolgsmeldung, Knopf, Datenschutzsatz, Kasten
@@ -101,16 +101,16 @@ test.describe('94-d: Frage „herkunft“ in allen neun Personalformularen', () 
 });
 
 test.describe('94-f: unveränderte Stellen', () => {
-  test('Menü-Knopf „Personal anfragen“ führt weiter auf /personal#anfrage', async ({ page }) => {
+  test('Menü-Knopf „Personal anfragen“ führt weiter auf /personal/#anfrage', async ({ page }) => {
     await page.goto('/personal/muenchen/');
     const header = page.locator('header');
-    await expect(header.locator('a', { hasText: 'Personal anfragen' }).first()).toHaveAttribute('href', '/personal#anfrage');
+    await expect(header.locator('a', { hasText: 'Personal anfragen' }).first()).toHaveAttribute('href', '/personal/#anfrage');
   });
-  test('/personal/service/ bekommt kein Formular, Knöpfe bleiben /personal#anfrage', async ({ page }) => {
+  test('/personal/service/ bekommt kein Formular, Knöpfe bleiben /personal/#anfrage', async ({ page }) => {
     await page.goto('/personal/service/');
     await expect(page.locator('section#anfrage')).toHaveCount(0);
     await expect(page.locator('input[name="formular"]')).toHaveCount(0);
-    const links = page.locator('a[href="/personal#anfrage"]');
+    const links = page.locator('a[href="/personal/#anfrage"]');
     expect(await links.count()).toBeGreaterThan(0);
   });
 });
