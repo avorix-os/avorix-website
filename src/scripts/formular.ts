@@ -110,6 +110,10 @@ function altchaWidget(form: HTMLFormElement): AltchaWidget | null {
 // warten auf die laufende, statt eine zweite verify() zu starten, die die erste
 // abbrechen und als 'error' melden wuerde. Rueckgabe: die laufende Promise oder
 // null, wenn kein verify() verfuegbar ist.
+// Anweisung 94, Nachtrag 2 (94-N7): Prueft das Widget gerade von sich aus
+// (z. B. auto="onfocus", nachdem ein Sendefehler das Widget zurueckgesetzt
+// hat), gilt das ebenfalls als laufende Pruefung — der Aufrufer wartet auf
+// deren Ergebnis (statechange), statt null (Fehlschlag) zu erhalten.
 function einePruefung(w: AltchaWidget): Promise<unknown> | null {
   let state = '';
   try { state = typeof w.getState === 'function' ? (w.getState() || '') : ''; } catch (e) { state = ''; }
@@ -123,7 +127,7 @@ function einePruefung(w: AltchaWidget): Promise<unknown> | null {
     }
     wAny.__laufend = p.catch(() => null).finally(() => { wAny.__laufend = undefined; });
   }
-  return wAny.__laufend || null;
+  return wAny.__laufend || (state === 'verifying' ? Promise.resolve() : null);
 }
 
 // true, wenn eine neue Loesung gebraucht wird: Zustand nicht 'verified' oder
